@@ -26,7 +26,7 @@ public class PruebasCatalogos
 
         var categorias = await servidor.Cliente.GetFromJsonAsync<List<CategoriaEquipo>>("/api/catalogos/categorias");
 
-        var proyector = Assert.Single(categorias!.Where(c => c.Nombre == "Proyector"));
+        var proyector = Assert.Single(categorias!, c => c.Nombre == "Proyector");
         Assert.Equal("Alta", proyector.Criticidad);
     }
 

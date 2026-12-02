@@ -1,4 +1,4 @@
-// Bandeja de seguimiento del perfil Mantenimiento (tarea 3.3).
+// Bandeja de seguimiento del perfil Mantenimiento (tarea 3.3). Solo la ve el perfil Mantenimiento.
 // Lista las solicitudes por prioridad, filtra por estado, aula y equipo, y avanza el estado:
 // Pendiente → En proceso → Resuelta.
 (() => {
@@ -48,55 +48,80 @@
     return td;
   }
 
+  // "A-101 · Aula 101" → código y nombre por separado
+  function aulaEnPartes(texto) {
+    const [codigo, ...resto] = String(texto).split(' · ');
+    const frag = document.createDocumentFragment();
+    const chip = document.createElement('span');
+    chip.className = 'aula-codigo';
+    chip.textContent = codigo;
+    frag.append(chip);
+    if (resto.length) {
+      const nombre = document.createElement('small');
+      nombre.className = 'secundario';
+      nombre.textContent = resto.join(' · ');
+      frag.append(nombre);
+    }
+    return frag;
+  }
+
+  function texto(principal, secundario) {
+    const div = document.createElement('div');
+    div.append(principal);
+    if (secundario) {
+      const small = document.createElement('small');
+      small.className = 'secundario';
+      small.textContent = secundario;
+      div.append(small);
+    }
+    return div;
+  }
+
   function pintar(solicitudes) {
     cuerpo.innerHTML = '';
     if (!solicitudes.length) {
       const fila = cuerpo.insertRow();
       const td = fila.insertCell();
-      td.colSpan = 8;
+      td.colSpan = 7;
       td.className = 'vacio';
-      td.textContent = 'No hay solicitudes con estos filtros.';
+      td.textContent = 'No hay averías con estos filtros. Cambia el estado, el aula o el equipo para ver otras.';
       return;
     }
 
     solicitudes.forEach((s) => {
       const fila = document.createElement('tr');
       fila.dataset.id = s.id;
+      fila.dataset.prioridad = s.prioridad;
+      fila.dataset.estado = s.estado;
       celda(fila, `#${s.id}`, 'N.º', 'numero');
       celda(fila, Formato.etiqueta('prioridad', s.prioridad), 'Prioridad');
-      celda(fila, s.aula, 'Aula');
-      celda(fila, s.categoria, 'Equipo');
+      celda(fila, aulaEnPartes(s.aula), 'Aula');
 
+      const averia = document.createElement('strong');
+      averia.textContent = s.categoria;
+      const detalle = texto(averia, null);
       const desc = document.createElement('div');
-      const texto = document.createElement('div');
-      texto.textContent = s.descripcion;
+      desc.textContent = s.descripcion;
       const impacto = document.createElement('small');
-      impacto.className = 'impacto';
+      impacto.className = 'secundario';
       impacto.textContent = s.impacto;
-      desc.append(texto, impacto);
-      celda(fila, desc, 'Descripción', 'descripcion');
+      detalle.append(desc, impacto);
+      celda(fila, detalle, 'Avería', 'descripcion');
 
-      const reportada = document.createElement('div');
-      reportada.append(Formato.fecha(s.fechaReporte));
-      const por = document.createElement('small');
-      por.className = 'impacto';
-      por.textContent = s.reportadoPor;
-      reportada.append(por);
-      celda(fila, reportada, 'Reportada');
-
-      celda(fila, Formato.etiqueta('estado', s.estado), 'Estado');
+      celda(fila, texto(Formato.fecha(s.fechaReporte), s.reportadoPor), 'Reportada');
+      celda(fila, Formato.etiqueta('estado', s.estado), 'Estado', 'estado-celda');
 
       const accion = ACCIONES[s.estado];
       if (accion) {
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.className = s.estado === 'Pendiente' ? 'boton-principal boton-pequeno' : 'boton-secundario boton-pequeno';
+        boton.className = s.estado === 'Pendiente' ? 'boton-principal boton-pequeno' : 'boton-principal boton-azul boton-pequeno';
         boton.textContent = accion.texto;
         boton.addEventListener('click', () => cambiarEstado(s, accion.estado, boton));
         celda(fila, boton, 'Acción', 'accion');
       } else {
         const resuelta = document.createElement('small');
-        resuelta.className = 'impacto';
+        resuelta.className = 'secundario';
         resuelta.textContent = `Resuelta el ${Formato.fecha(s.fechaResolucion)}`;
         celda(fila, resuelta, 'Acción', 'accion');
       }
@@ -107,10 +132,21 @@
   async function actualizarResumen() {
     const activas = await Api.obtener('/api/solicitudes?estado=activas');
     const contar = (f) => activas.filter(f).length;
-    document.getElementById('total-alta').textContent = contar((s) => s.prioridad === 'Alta');
-    document.getElementById('total-media').textContent = contar((s) => s.prioridad === 'Media');
-    document.getElementById('total-baja').textContent = contar((s) => s.prioridad === 'Baja');
+    const alta = contar((s) => s.prioridad === 'Alta');
+    const media = contar((s) => s.prioridad === 'Media');
+    const baja = contar((s) => s.prioridad === 'Baja');
+    const total = activas.length;
+    document.getElementById('total-activas').textContent = total === 0
+      ? 'No hay averías por atender.'
+      : `${total} ${total === 1 ? 'avería por atender' : 'averías por atender'}`;
+    document.getElementById('total-alta').textContent = alta;
+    document.getElementById('total-media').textContent = media;
+    document.getElementById('total-baja').textContent = baja;
     document.getElementById('total-proceso').textContent = contar((s) => s.estado === 'En proceso');
+    const ancho = (n) => (total ? `${(n / total) * 100}%` : '0');
+    document.getElementById('barra-alta').style.width = ancho(alta);
+    document.getElementById('barra-media').style.width = ancho(media);
+    document.getElementById('barra-baja').style.width = ancho(baja);
   }
 
   async function cargar() {
@@ -127,7 +163,9 @@
     try {
       const r = await Api.enviar(`/api/solicitudes/${solicitud.id}/estado`, 'PATCH', { estado: nuevoEstado });
       if (r.ok) {
-        mostrarMensaje('exito', `Solicitud #${solicitud.id} (${solicitud.aula} · ${solicitud.categoria}) pasó a ${r.datos.estado}.`);
+        mostrarMensaje('exito', r.datos.estado === 'Resuelta'
+          ? `Solicitud #${solicitud.id} resuelta: ${solicitud.categoria} en ${solicitud.aula}.`
+          : `Solicitud #${solicitud.id} en reparación: ${solicitud.categoria} en ${solicitud.aula}.`);
       } else {
         mostrarMensaje('error', r.datos?.errores?.join(' ') || `Error ${r.estado} al cambiar el estado.`);
       }
@@ -141,5 +179,7 @@
   filtros.addEventListener('reset', () => setTimeout(cargar));
   filtros.addEventListener('submit', (e) => e.preventDefault());
 
-  cargarFiltros().catch((e) => mostrarMensaje('error', e.message)).finally(cargar);
+  Sesion.exigir('Mantenimiento')
+    .then(() => cargarFiltros().catch((e) => mostrarMensaje('error', e.message)).finally(cargar))
+    .catch((e) => mostrarMensaje('error', e.message));
 })();

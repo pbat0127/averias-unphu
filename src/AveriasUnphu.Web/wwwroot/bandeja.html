@@ -3,31 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bandeja de mantenimiento · Averías UNPHU</title>
+  <title>Bandeja de mantenimiento · UNPHIX</title>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
-<body>
-  <header class="encabezado">
-    <div class="encabezado__contenido">
-      <div class="marca">Averías UNPHU<small>Reporte y seguimiento de averías en aulas y laboratorios</small></div>
-      <nav class="navegacion" aria-label="Secciones">
-        <a href="index.html">Reportar avería</a>
-        <a href="bandeja.html" aria-current="page">Bandeja de mantenimiento</a>
-      </nav>
-    </div>
+<body class="cargando">
+  <header class="barra">
+    <a class="barra__marca" href="bandeja.html">UNPHIX</a>
+    <div class="barra__seccion"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></svg>Bandeja de mantenimiento</div>
+    <div class="sesion" id="sesion"></div>
   </header>
 
   <main>
-    <h1>Bandeja de seguimiento</h1>
-    <p class="subtitulo">Perfil Mantenimiento · Solicitudes ordenadas por prioridad y, dentro de cada una, de la más antigua a la más nueva.</p>
+    <div class="encabezado-pagina">
+      <div class="encabezado-pagina__icono"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></svg></div>
+      <div>
+        <h1>Bandeja de mantenimiento</h1>
+        <p>Las averías más urgentes van primero y, con la misma prioridad, la que lleva más tiempo esperando.</p>
+      </div>
+    </div>
 
     <div id="mensaje" class="mensaje" role="status" hidden></div>
 
-    <section class="resumen" aria-label="Resumen de solicitudes activas">
-      <div class="resumen__item"><span class="resumen__numero" id="total-alta">–</span><span class="etiqueta prioridad-Alta">Alta</span></div>
-      <div class="resumen__item"><span class="resumen__numero" id="total-media">–</span><span class="etiqueta prioridad-Media">Media</span></div>
-      <div class="resumen__item"><span class="resumen__numero" id="total-baja">–</span><span class="etiqueta prioridad-Baja">Baja</span></div>
-      <div class="resumen__item"><span class="resumen__numero" id="total-proceso">–</span><span class="etiqueta estado-En-proceso">En proceso</span></div>
+    <section class="tarjeta bandeja__resumen" aria-label="Averías por atender">
+      <div class="carga">
+        <p class="carga__total" id="total-activas">Cargando…</p>
+        <div class="carga__barra" aria-hidden="true">
+          <span class="alta" id="barra-alta" style="width:0"></span><span class="media" id="barra-media" style="width:0"></span><span class="baja" id="barra-baja" style="width:0"></span>
+        </div>
+        <ul class="carga__leyenda">
+          <li><span class="etiqueta prioridad-Alta"><span id="total-alta">–</span>&nbsp;Alta</span></li>
+          <li><span class="etiqueta prioridad-Media"><span id="total-media">–</span>&nbsp;Media</span></li>
+          <li><span class="etiqueta prioridad-Baja"><span id="total-baja">–</span>&nbsp;Baja</span></li>
+          <li><span class="etiqueta estado-En-proceso"><span id="total-proceso">–</span>&nbsp;en reparación</span></li>
+        </ul>
+      </div>
     </section>
 
     <form id="filtros" class="tarjeta filtros" aria-label="Filtros">
@@ -54,28 +63,29 @@
       </div>
     </form>
 
-    <div class="tarjeta tarjeta--tabla">
+    <div class="tarjeta tabla-envoltura">
       <table class="tabla-solicitudes">
         <thead>
           <tr>
             <th scope="col">N.º</th>
             <th scope="col">Prioridad</th>
             <th scope="col">Aula</th>
-            <th scope="col">Equipo</th>
-            <th scope="col">Descripción</th>
+            <th scope="col">Avería</th>
             <th scope="col">Reportada</th>
             <th scope="col">Estado</th>
             <th scope="col"><span class="oculto-visual">Acción</span></th>
           </tr>
         </thead>
         <tbody id="solicitudes">
-          <tr><td colspan="8" class="vacio">Cargando…</td></tr>
+          <tr><td colspan="7" class="vacio">Cargando…</td></tr>
         </tbody>
       </table>
     </div>
   </main>
+  <footer class="pie">UNPHIX: reporte y seguimiento de averías en aulas y laboratorios de la UNPHU. Proyecto Integrador INF-386-03, 2026.</footer>
 
   <script src="js/api.js"></script>
+  <script src="js/sesion.js"></script>
   <script src="js/bandeja.js"></script>
 </body>
 </html>

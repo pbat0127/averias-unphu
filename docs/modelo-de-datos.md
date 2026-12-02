@@ -28,6 +28,7 @@ erDiagram
         int id PK
         nvarchar nombre
         nvarchar correo UK
+        nvarchar clave_hash "hash PBKDF2 de la contraseña"
         nvarchar perfil "Reportante o Mantenimiento"
         bit activo
     }
@@ -52,7 +53,7 @@ erDiagram
 |---|---|
 | `aulas` | Aulas y laboratorios donde se reportan averías. |
 | `categorias_equipo` | Tipos de equipo (proyector, computadora, aire acondicionado...). Su **criticidad** se usa para calcular la prioridad. |
-| `usuarios` | Personas que usan el sistema, con su perfil: **Reportante** o **Mantenimiento**. |
+| `usuarios` | Personas que usan el sistema, con su perfil: **Reportante** o **Mantenimiento**. Inician sesión con su correo y su contraseña; solo se guarda el hash de la contraseña (`clave_hash`). |
 | `solicitudes` | Cada avería reportada, con su impacto en la clase, prioridad y estado. |
 
 ## Reglas que garantiza la base de datos

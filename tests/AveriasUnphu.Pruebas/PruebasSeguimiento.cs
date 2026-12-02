@@ -11,7 +11,7 @@ namespace AveriasUnphu.Pruebas;
 public class PruebasSeguimiento
 {
     private static Task<HttpResponseMessage> CambiarEstado(ServidorDePrueba servidor, int id, string estado) =>
-        servidor.Cliente.PatchAsJsonAsync($"/api/solicitudes/{id}/estado", new { estado });
+        servidor.ClienteMantenimiento.PatchAsJsonAsync($"/api/solicitudes/{id}/estado", new { estado });
 
     [Fact]
     public async Task Lista_por_prioridad_y_dentro_de_cada_una_la_mas_antigua_primero()
@@ -23,7 +23,7 @@ public class PruebasSeguimiento
         var alta = datos.Agregar(A101, Proyector, Estados.Pendiente, Prioridades.Alta, fecha: DateTime.Now.AddHours(-2));
         var mediaVieja = datos.Agregar(A201, Aire, Estados.EnProceso, Prioridades.Media, fecha: DateTime.Now.AddHours(-5));
 
-        var lista = await servidor.Cliente.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes");
+        var lista = await servidor.ClienteMantenimiento.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes");
 
         Assert.Equal(new[] { alta.Id, mediaVieja.Id, mediaNueva.Id, baja.Id }, lista!.Select(s => s.Id));
     }
@@ -38,7 +38,7 @@ public class PruebasSeguimiento
         var resuelta = datos.Agregar(LabInf1, Pizarra, Estados.Resuelta);
 
         async Task<IEnumerable<int>> Ids(string consulta) =>
-            (await servidor.Cliente.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes" + consulta))!.Select(s => s.Id).Order();
+            (await servidor.ClienteMantenimiento.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes" + consulta))!.Select(s => s.Id).Order();
 
         Assert.Equal(new[] { pendiente.Id, enProceso.Id }, await Ids("?estado=activas"));
         Assert.Equal(new[] { resuelta.Id }, await Ids("?estado=Resuelta"));
@@ -52,7 +52,7 @@ public class PruebasSeguimiento
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
 
-        var respuesta = await servidor.Cliente.GetAsync("/api/solicitudes?estado=Cerrada");
+        var respuesta = await servidor.ClienteMantenimiento.GetAsync("/api/solicitudes?estado=Cerrada");
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
     }
