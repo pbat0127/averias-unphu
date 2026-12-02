@@ -22,23 +22,24 @@ const VistaBloqueo = (() => {
     panel.innerHTML = '';
 
     const titulo = document.createElement('h2');
-    titulo.textContent = modo === 'bloqueo'
+    titulo.innerHTML = '<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+    titulo.append(modo === 'bloqueo'
       ? 'Esta avería ya está reportada'
-      : 'Atención: ya hay una solicitud activa para esta aula y categoría';
+      : `${vigente.categoria}: ya está reportada`);
 
     const texto = document.createElement('p');
     texto.textContent = modo === 'bloqueo'
-      ? `Ya existe la solicitud #${vigente.id} para ${vigente.aula} · ${vigente.categoria}, y todavía no se ha resuelto. `
-        + 'No hace falta reportarla otra vez: el equipo de mantenimiento ya la tiene en su bandeja.'
-      : `La solicitud #${vigente.id} para ${vigente.aula} · ${vigente.categoria} sigue abierta, así que no se puede `
-        + 'registrar otra. Si la avería es de otro equipo, cambie el aula o la categoría.';
+      ? `Alguien la reportó antes que tú como solicitud #${vigente.id} y todavía no se ha resuelto. `
+        + 'No hace falta reportarla otra vez: mantenimiento ya la tiene en su bandeja.'
+      : `La solicitud #${vigente.id} sigue abierta, así que no hace falta reportarla otra vez. `
+        + 'Si la avería es de otro equipo, cambia el aula o el equipo.';
 
     const datos = document.createElement('dl');
     datos.className = 'datos-solicitud';
     fila(datos, 'Solicitud', `#${vigente.id}`);
     fila(datos, 'Estado', Formato.etiqueta('estado', vigente.estado));
     fila(datos, 'Prioridad', Formato.etiqueta('prioridad', vigente.prioridad));
-    fila(datos, 'Reportada', `${Formato.fecha(vigente.fechaReporte)} por ${vigente.reportadoPor}`);
+    fila(datos, 'Reportada', `${Formato.fecha(vigente.fechaReporte)}, por ${vigente.reportadoPor}`);
     fila(datos, 'Descripción', vigente.descripcion);
 
     panel.append(titulo, texto, datos);
