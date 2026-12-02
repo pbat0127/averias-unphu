@@ -14,11 +14,15 @@ public sealed record ResultadoCambioEstado(TipoCambioEstado Tipo, Solicitud? Sol
 }
 
 /// <summary>
-/// Bandeja de seguimiento del perfil Mantenimiento: listar solicitudes por prioridad
-/// y avanzar su estado (Pendiente → En proceso → Resuelta).
+/// Bandeja de seguimiento del perfil Mantenimiento: listar solicitudes por prioridad,
+/// avanzar su estado (Pendiente → En proceso → Resuelta) y cerrarlas con un comentario.
+/// Una solicitud activa también se puede desestimar, siempre con la razón.
 /// </summary>
 public sealed class ServicioSeguimiento(IRepositorioSolicitudes solicitudes)
 {
+    public const int LargoMaximoComentario = 500;
+    public const int LargoMinimoRazon = 10;
+
     /// <summary>Lista con filtros. Devuelve null si el filtro de estado no es válido.</summary>
     public async Task<IReadOnlyList<Solicitud>?> ListarAsync(FiltroSolicitudes filtro)
     {
@@ -28,22 +32,42 @@ public sealed class ServicioSeguimiento(IRepositorioSolicitudes solicitudes)
         return await solicitudes.ListarAsync(filtro with { Estado = estado });
     }
 
-    public async Task<ResultadoCambioEstado> CambiarEstadoAsync(int id, string? estadoNuevo)
+    /// <summary>
+    /// Cambia el estado. <paramref name="comentario"/> es la nota de cierre: opcional al resolver
+    /// y obligatoria (la razón) al desestimar. <paramref name="usuarioId"/> es quien hace el cambio.
+    /// </summary>
+    public async Task<ResultadoCambioEstado> CambiarEstadoAsync(int id, string? estadoNuevo, string? comentario = null, int? usuarioId = null)
     {
         if (estadoNuevo is null || !Estados.Todos.Contains(estadoNuevo))
             return ResultadoCambioEstado.Invalido($"Estado desconocido: \"{estadoNuevo}\".");
 
+        comentario = string.IsNullOrWhiteSpace(comentario) ? null : comentario.Trim();
+        if (comentario?.Length > LargoMaximoComentario)
+            return ResultadoCambioEstado.Invalido($"El comentario no puede pasar de {LargoMaximoComentario} caracteres.");
+
         var solicitud = await solicitudes.ObtenerAsync(id);
         if (solicitud is null) return ResultadoCambioEstado.NoEncontrada();
 
-        var siguiente = Estados.Siguiente(solicitud.Estado);
-        if (siguiente is null)
-            return ResultadoCambioEstado.Invalido("La solicitud ya está Resuelta. Si la avería vuelve, se reporta una nueva.");
-        if (estadoNuevo != siguiente)
+        if (Estados.EsCerrado(solicitud.Estado))
             return ResultadoCambioEstado.Invalido(
-                $"No se puede pasar de {solicitud.Estado} a {estadoNuevo}. El siguiente estado es {siguiente}.");
+                $"La solicitud ya está {solicitud.Estado}. Si la avería vuelve, se reporta una nueva.");
 
-        if (!await solicitudes.ActualizarEstadoAsync(id, solicitud.Estado, estadoNuevo))
+        if (estadoNuevo == Estados.Desestimada)
+        {
+            if (comentario is null || comentario.Length < LargoMinimoRazon)
+                return ResultadoCambioEstado.Invalido(
+                    $"Escribe la razón para desestimar la solicitud (al menos {LargoMinimoRazon} caracteres).");
+        }
+        else
+        {
+            var siguiente = Estados.Siguiente(solicitud.Estado)!;
+            if (estadoNuevo != siguiente)
+                return ResultadoCambioEstado.Invalido(
+                    $"No se puede pasar de {solicitud.Estado} a {estadoNuevo}. El siguiente estado es {siguiente}.");
+            if (estadoNuevo != Estados.Resuelta) comentario = null; // el comentario es solo para el cierre
+        }
+
+        if (!await solicitudes.ActualizarEstadoAsync(id, solicitud.Estado, estadoNuevo, comentario, usuarioId))
             return ResultadoCambioEstado.Conflicto("La solicitud cambió mientras tanto. Actualice la bandeja.");
 
         return ResultadoCambioEstado.Actualizada((await solicitudes.ObtenerAsync(id))!);

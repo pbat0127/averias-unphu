@@ -127,6 +127,10 @@ button { font: inherit; }
 .boton-azul:hover { background: var(--azul-oscuro); }
 button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .boton-pequeno { padding: 7px 14px; font-size: .9rem; }
+.boton-peligro { background: var(--alta); }
+.boton-peligro:hover { background: #a11f1f; }
+.boton-texto { background: transparent; border: 0; color: var(--tenue); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.boton-texto:hover { color: var(--alta); }
 
 /* ---------- Mensajes ---------- */
 .mensaje { display: block; border-radius: 10px; padding: 14px 16px; margin-bottom: 24px; border: 1px solid; }
@@ -142,6 +146,7 @@ button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .estado-Pendiente { background: var(--azul-claro); color: var(--azul); }
 .estado-En-proceso { background: #e3f0fb; color: #145a9c; }
 .estado-Resuelta { background: var(--verde-claro); color: var(--verde-oscuro); }
+.estado-Desestimada { background: #eef1f4; color: #5b6877; }
 
 /* ---------- Reportar avería ---------- */
 .reporte { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
@@ -218,9 +223,32 @@ button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .tabla-solicitudes tr[data-estado="Resuelta"] td { color: var(--tenue); }
 .tabla-solicitudes .numero { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 20px; }
 .aula-codigo { display: inline-block; background: var(--azul); color: #fff; font-weight: 700; padding: 2px 9px; border-radius: 6px; white-space: nowrap; }
+.fecha { white-space: nowrap; }
 .secundario { display: block; color: var(--tenue); font-size: .88rem; margin-top: 4px; }
 .tabla-solicitudes .descripcion { max-width: 34ch; }
 .tabla-solicitudes .accion { text-align: right; white-space: nowrap; }
+.acciones-fila { display: inline-flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.tabla-solicitudes tr[data-estado="Desestimada"] td { color: var(--tenue); }
+
+/* Nota de cierre en la fila (comentario del técnico o razón para desestimar) */
+.nota-cierre { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: .9rem; color: var(--tinta); }
+.nota-cierre strong { display: block; font-size: .82rem; font-weight: 600; }
+.nota-cierre p { margin: 2px 0; }
+.nota-cierre small { color: var(--tenue); font-size: .82rem; }
+.nota-cierre--resuelta { background: var(--verde-claro); border-left: 3px solid var(--verde); }
+.nota-cierre--desestimada { background: #f1f3f6; border-left: 3px solid #8fa1b3; }
+
+/* Diálogo para cerrar una solicitud */
+.dialogo { border: 0; border-radius: var(--radio); padding: 0; width: min(560px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(13, 59, 102, .3); color: var(--tinta); }
+.dialogo::backdrop { background: rgba(10, 48, 83, .45); }
+.dialogo form { padding: 24px; }
+.dialogo h2 { font-size: 1.25rem; font-weight: 700; }
+.dialogo__resumen { color: var(--tenue); margin: 6px 0 18px; }
+.dialogo .campo { margin-bottom: 18px; }
+.campo__ayuda { color: var(--tenue); font-size: .88rem; margin-top: 6px; }
+.motivos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.motivos button { font: inherit; font-size: .88rem; background: var(--azul-claro); color: var(--azul); border: 1px solid #c6d6e7; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.motivos button:hover { background: #d8e5f2; }
 .vacio { text-align: center; color: var(--tenue); padding: 48px 16px !important; }
 .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

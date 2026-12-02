@@ -19,8 +19,11 @@ public interface IRepositorioSolicitudes
     /// <summary>Lista las solicitudes por prioridad (Alta, Media, Baja) y, dentro de cada una, de la más antigua a la más nueva.</summary>
     Task<IReadOnlyList<Solicitud>> ListarAsync(FiltroSolicitudes filtro);
 
-    /// <summary>Cambia el estado solo si la solicitud sigue en <paramref name="estadoActual"/>. Devuelve false si no se cambió.</summary>
-    Task<bool> ActualizarEstadoAsync(int id, string estadoActual, string estadoNuevo);
+    /// <summary>
+    /// Cambia el estado solo si la solicitud sigue en <paramref name="estadoActual"/>. Devuelve false si no se cambió.
+    /// Al cerrarla (Resuelta o Desestimada) guarda la fecha, el comentario y quién la cerró.
+    /// </summary>
+    Task<bool> ActualizarEstadoAsync(int id, string estadoActual, string estadoNuevo, string? comentario, int? usuarioId);
 }
 
 public sealed class RepositorioSolicitudesSql(ConexionSql conexionSql) : IRepositorioSolicitudes
@@ -30,7 +33,8 @@ public sealed class RepositorioSolicitudesSql(ConexionSql conexionSql) : IReposi
         s.categoria_id, c.nombre AS categoria,
         s.usuario_id, u.nombre AS reportado_por,
         s.descripcion, s.impacto, s.prioridad, s.estado,
-        s.fecha_reporte, s.fecha_actualizacion, s.fecha_resolucion
+        s.fecha_reporte, s.fecha_actualizacion, s.fecha_resolucion,
+        s.comentario_cierre, uc.nombre AS cerrada_por
         """;
 
     private const string Tablas = """
@@ -38,6 +42,7 @@ public sealed class RepositorioSolicitudesSql(ConexionSql conexionSql) : IReposi
         JOIN dbo.aulas AS a             ON a.id = s.aula_id
         JOIN dbo.categorias_equipo AS c ON c.id = s.categoria_id
         JOIN dbo.usuarios AS u          ON u.id = s.usuario_id
+        LEFT JOIN dbo.usuarios AS uc    ON uc.id = s.usuario_cierre_id
         """;
 
     // Misma consulta que db/04_consulta_solicitudes_activas.sql (tarea 2.1).
@@ -74,7 +79,9 @@ public sealed class RepositorioSolicitudesSql(ConexionSql conexionSql) : IReposi
         UPDATE dbo.solicitudes
         SET estado = @nuevo,
             fecha_actualizacion = SYSDATETIME(),
-            fecha_resolucion = CASE WHEN @nuevo = N'Resuelta' THEN SYSDATETIME() ELSE fecha_resolucion END
+            fecha_resolucion  = CASE WHEN @nuevo IN (N'Resuelta', N'Desestimada') THEN SYSDATETIME() ELSE fecha_resolucion END,
+            comentario_cierre = CASE WHEN @nuevo IN (N'Resuelta', N'Desestimada') THEN @comentario ELSE comentario_cierre END,
+            usuario_cierre_id = CASE WHEN @nuevo IN (N'Resuelta', N'Desestimada') THEN @usuario ELSE usuario_cierre_id END
         WHERE id = @id AND estado = @actual
         """;
 
@@ -128,13 +135,15 @@ public sealed class RepositorioSolicitudesSql(ConexionSql conexionSql) : IReposi
             .ListarAsync(Mapear);
     }
 
-    public async Task<bool> ActualizarEstadoAsync(int id, string estadoActual, string estadoNuevo)
+    public async Task<bool> ActualizarEstadoAsync(int id, string estadoActual, string estadoNuevo, string? comentario, int? usuarioId)
     {
         await using var conexion = await conexionSql.AbrirAsync();
         var filas = await ComandoSql.Crear(conexion, SqlActualizarEstado)
             .Con("@id", id)
             .Con("@actual", estadoActual)
             .Con("@nuevo", estadoNuevo)
+            .Con("@comentario", comentario)
+            .Con("@usuario", usuarioId)
             .ExecuteNonQueryAsync();
         return filas == 1;
     }
@@ -145,5 +154,6 @@ public sealed class RepositorioSolicitudesSql(ConexionSql conexionSql) : IReposi
         l.Entero("categoria_id"), l.Texto("categoria"),
         l.Entero("usuario_id"), l.Texto("reportado_por"),
         l.Texto("descripcion"), l.Texto("impacto"), l.Texto("prioridad"), l.Texto("estado"),
-        l.Fecha("fecha_reporte"), l.FechaOpcional("fecha_actualizacion"), l.FechaOpcional("fecha_resolucion"));
+        l.Fecha("fecha_reporte"), l.FechaOpcional("fecha_actualizacion"), l.FechaOpcional("fecha_resolucion"),
+        l.TextoOpcional("comentario_cierre"), l.TextoOpcional("cerrada_por"));
 }

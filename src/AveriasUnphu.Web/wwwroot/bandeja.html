@@ -47,6 +47,7 @@
           <option value="Pendiente">Pendiente</option>
           <option value="En proceso">En proceso</option>
           <option value="Resuelta">Resuelta</option>
+          <option value="Desestimada">Desestimada</option>
           <option value="">Todas</option>
         </select>
       </div>
@@ -82,6 +83,31 @@
       </table>
     </div>
   </main>
+
+  <dialog id="dialogo-cierre" class="dialogo" aria-labelledby="cierre-titulo">
+    <form id="form-cierre" novalidate>
+      <h2 id="cierre-titulo">Marcar resuelta</h2>
+      <p id="cierre-resumen" class="dialogo__resumen"></p>
+      <div class="campo" id="campo-cierre">
+        <label for="cierre-comentario" id="cierre-etiqueta">¿Qué se hizo? (opcional)</label>
+        <div class="motivos" id="cierre-motivos" hidden>
+          <button type="button" data-motivo="No es una avería: el equipo funciona correctamente.">No es una avería</button>
+          <button type="button" data-motivo="Duplicado de otra solicitud de la misma avería.">Duplicado</button>
+          <button type="button" data-motivo="No corresponde a mantenimiento: se remitió al área responsable.">No corresponde a mantenimiento</button>
+          <button type="button" data-motivo="Información insuficiente: no se pudo ubicar la avería descrita.">Información insuficiente</button>
+        </div>
+        <textarea id="cierre-comentario" maxlength="500" rows="4"></textarea>
+        <div class="contador"><span id="cierre-contador">0</span> de 500 caracteres</div>
+        <p class="campo__ayuda" id="cierre-ayuda"></p>
+        <p class="error-campo" id="cierre-error" role="alert"></p>
+      </div>
+      <div class="acciones">
+        <button type="submit" class="boton-principal" id="cierre-confirmar">Marcar resuelta</button>
+        <button type="button" class="boton-secundario" id="cierre-cancelar">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
   <footer class="pie">UNPHIX: reporte y seguimiento de averías en aulas y laboratorios de la UNPHU. Proyecto Integrador INF-386-03, 2026.</footer>
 
   <script src="js/api.js"></script>

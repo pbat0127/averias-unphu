@@ -51,9 +51,19 @@ La criticidad de cada categoría está en `db/02_catalogos.sql`. La regla está 
 
 ```
 Pendiente  →  En proceso  →  Resuelta
+    │              │
+    └──────────────┴──────→  Desestimada  (con la razón)
 ```
-Solo se avanza un paso a la vez. Una solicitud Resuelta no se reabre: si la avería vuelve, se reporta una nueva (RD-04).
-Lo controla `ServicioSeguimiento.CambiarEstadoAsync` (tarea 3.2): un salto como Pendiente → Resuelta responde **400**.
+- Solo se avanza un paso a la vez: un salto como Pendiente → Resuelta responde **400**.
+- **Resolver:** el técnico puede dejar un comentario de cierre (qué se hizo), de hasta 500 caracteres. Es opcional.
+- **Desestimar:** una solicitud Pendiente o En proceso que no tiene sentido (no es una avería, está duplicada,
+  no corresponde a mantenimiento o no se puede ubicar) se desestima **siempre con la razón**, de al menos 10 caracteres.
+  Sin razón responde **400**; la base de datos también lo exige (`ck_solicitudes_razon_desestimada`).
+- Al cerrar (Resuelta o Desestimada) se guardan la fecha, el comentario y **quién la cerró** (el usuario de la sesión).
+- Una solicitud cerrada no se reabre ni cambia: si la avería vuelve, se reporta una nueva (RD-04).
+  Como deja de estar activa, el aula y el equipo quedan libres para un nuevo reporte.
+
+Lo controla `ServicioSeguimiento.CambiarEstadoAsync` (tarea 3.2) y se prueba en `PruebasSeguimiento.cs` y `PruebasCierre.cs`.
 
 ## Orden de la bandeja
 

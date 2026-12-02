@@ -51,6 +51,12 @@ internal static class ComandoSql
     public static string Texto(this DbDataReader lector, string columna) =>
         lector.GetString(lector.GetOrdinal(columna));
 
+    public static string? TextoOpcional(this DbDataReader lector, string columna)
+    {
+        var i = lector.GetOrdinal(columna);
+        return lector.IsDBNull(i) ? null : lector.GetString(i);
+    }
+
     public static int Entero(this DbDataReader lector, string columna) =>
         lector.GetInt32(lector.GetOrdinal(columna));
 

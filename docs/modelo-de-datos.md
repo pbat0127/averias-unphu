@@ -9,6 +9,7 @@ erDiagram
     aulas ||--o{ solicitudes : "tiene"
     categorias_equipo ||--o{ solicitudes : "clasifica"
     usuarios ||--o{ solicitudes : "reporta"
+    usuarios |o--o{ solicitudes : "cierra"
 
     aulas {
         int id PK
@@ -40,10 +41,12 @@ erDiagram
         nvarchar descripcion
         nvarchar impacto "Impide la clase, Afecta parcialmente, No afecta"
         nvarchar prioridad "Alta, Media o Baja"
-        nvarchar estado "Pendiente, En proceso o Resuelta"
+        nvarchar estado "Pendiente, En proceso, Resuelta o Desestimada"
         datetime2 fecha_reporte
         datetime2 fecha_actualizacion
-        datetime2 fecha_resolucion
+        datetime2 fecha_resolucion "fecha de cierre"
+        nvarchar comentario_cierre "qué se hizo o razón para desestimar"
+        int usuario_cierre_id FK "técnico que la cerró"
     }
 ```
 
@@ -62,4 +65,7 @@ erDiagram
 - **Valores permitidos (CHECK):** tipo de aula, criticidad, perfil, impacto, prioridad y estado solo aceptan los valores de la lista.
 - **Una sola solicitud activa por aula y categoría:** el índice único filtrado `ux_solicitudes_una_activa`
   impide dos solicitudes *Pendiente* o *En proceso* para la misma aula y categoría (regla RD-01).
-  Las solicitudes *Resueltas* no cuentan, así que la avería se puede volver a reportar.
+  Las solicitudes *Resueltas* o *Desestimadas* no cuentan, así que la avería se puede volver a reportar.
+- **Cierre con trazabilidad:** al cerrar una solicitud se guardan la fecha (`fecha_resolucion`), el comentario
+  (`comentario_cierre`) y el técnico que la cerró (`usuario_cierre_id`). Una solicitud *Desestimada* siempre
+  lleva la razón (restricción `ck_solicitudes_razon_desestimada`).

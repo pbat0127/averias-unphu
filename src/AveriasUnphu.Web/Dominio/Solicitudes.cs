@@ -1,16 +1,22 @@
 namespace AveriasUnphu.Web.Dominio;
 
-/// <summary>Estados de una solicitud. Pendiente y En proceso son estados activos.</summary>
+/// <summary>
+/// Estados de una solicitud. Pendiente y En proceso son estados activos.
+/// Resuelta y Desestimada cierran la solicitud: dejan de contar como duplicado.
+/// </summary>
 public static class Estados
 {
     public const string Pendiente = "Pendiente";
     public const string EnProceso = "En proceso";
     public const string Resuelta = "Resuelta";
+    public const string Desestimada = "Desestimada";
 
-    public static readonly IReadOnlyList<string> Todos = [Pendiente, EnProceso, Resuelta];
+    public static readonly IReadOnlyList<string> Todos = [Pendiente, EnProceso, Resuelta, Desestimada];
     public static readonly IReadOnlyList<string> Activos = [Pendiente, EnProceso];
+    public static readonly IReadOnlyList<string> Cerrados = [Resuelta, Desestimada];
 
     public static bool EsActivo(string estado) => Activos.Contains(estado);
+    public static bool EsCerrado(string estado) => Cerrados.Contains(estado);
 
     /// <summary>Siguiente estado permitido: Pendiente → En proceso → Resuelta. Null si ya está Resuelta.</summary>
     public static string? Siguiente(string estado) => estado switch
@@ -47,7 +53,11 @@ public sealed record NuevaSolicitud(int AulaId, int CategoriaId, int UsuarioId, 
 public sealed record SolicitudParaGuardar(
     int AulaId, int CategoriaId, int UsuarioId, string Descripcion, string Impacto, string Prioridad);
 
-/// <summary>Solicitud guardada, con los nombres de aula, categoría y usuario.</summary>
+/// <summary>
+/// Solicitud guardada, con los nombres de aula, categoría y usuario.
+/// FechaResolucion es la fecha de cierre (Resuelta o Desestimada); ComentarioCierre y CerradaPor
+/// guardan la nota del técnico y quién la cerró.
+/// </summary>
 public sealed record Solicitud(
     int Id,
     int AulaId,
@@ -62,7 +72,9 @@ public sealed record Solicitud(
     string Estado,
     DateTime FechaReporte,
     DateTime? FechaActualizacion,
-    DateTime? FechaResolucion);
+    DateTime? FechaResolucion,
+    string? ComentarioCierre = null,
+    string? CerradaPor = null);
 
 /// <summary>Filtros de la bandeja. Estado puede ser un estado, "activas" (Pendiente y En proceso) o null (todas).</summary>
 public sealed record FiltroSolicitudes(string? Estado = null, int? AulaId = null, int? CategoriaId = null)

@@ -32,7 +32,7 @@ public sealed class SolicitudesEnMemoria(CatalogosEnMemoria catalogos) : IReposi
                 CatalogosEnMemoria.Docente.Id, CatalogosEnMemoria.Docente.Nombre,
                 descripcion, impacto, prioridad, estado, fecha ?? DateTime.Now.AddMinutes(-_filas.Count - 1),
                 estado == Estados.Pendiente ? null : DateTime.Now,
-                estado == Estados.Resuelta ? DateTime.Now : null);
+                Estados.EsCerrado(estado) ? DateTime.Now : null);
             _filas.Add(s);
             return s;
         }
@@ -97,19 +97,23 @@ public sealed class SolicitudesEnMemoria(CatalogosEnMemoria catalogos) : IReposi
         }
     }
 
-    public Task<bool> ActualizarEstadoAsync(int id, string estadoActual, string estadoNuevo)
+    public async Task<bool> ActualizarEstadoAsync(int id, string estadoActual, string estadoNuevo, string? comentario, int? usuarioId)
     {
+        var quien = usuarioId is int u ? (await catalogos.ObtenerUsuarioAsync(u))?.Nombre : null;
         lock (_candado)
         {
             var i = _filas.FindIndex(s => s.Id == id && s.Estado == estadoActual);
-            if (i < 0) return Task.FromResult(false);
+            if (i < 0) return false;
+            var cierra = Estados.EsCerrado(estadoNuevo);
             _filas[i] = _filas[i] with
             {
                 Estado = estadoNuevo,
                 FechaActualizacion = DateTime.Now,
-                FechaResolucion = estadoNuevo == Estados.Resuelta ? DateTime.Now : _filas[i].FechaResolucion,
+                FechaResolucion = cierra ? DateTime.Now : _filas[i].FechaResolucion,
+                ComentarioCierre = cierra ? comentario : _filas[i].ComentarioCierre,
+                CerradaPor = cierra ? quien : _filas[i].CerradaPor,
             };
-            return Task.FromResult(true);
+            return true;
         }
     }
 }

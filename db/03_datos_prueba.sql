@@ -20,11 +20,13 @@ DELETE FROM dbo.solicitudes;
 
 INSERT INTO dbo.solicitudes
     (aula_id, categoria_id, usuario_id, descripcion, impacto, prioridad, estado,
-     fecha_reporte, fecha_actualizacion, fecha_resolucion)
+     fecha_reporte, fecha_actualizacion, fecha_resolucion, comentario_cierre, usuario_cierre_id)
 SELECT a.id, c.id, u.id, v.descripcion, v.impacto, v.prioridad, v.estado,
        DATEADD(HOUR, -v.horas, SYSDATETIME()),
        CASE WHEN v.estado = N'Pendiente' THEN NULL ELSE DATEADD(HOUR, -v.horas + 2, SYSDATETIME()) END,
-       CASE WHEN v.estado = N'Resuelta'  THEN DATEADD(HOUR, -v.horas + 2, SYSDATETIME()) END
+       CASE WHEN v.estado = N'Resuelta'  THEN DATEADD(HOUR, -v.horas + 2, SYSDATETIME()) END,
+       CASE WHEN v.estado = N'Resuelta'  THEN N'Se limpió el filtro y se recargó el gas. Enfría bien.' END,
+       CASE WHEN v.estado = N'Resuelta'  THEN t.id END
 FROM (VALUES
     -- aula,        categoría,             correo del reportante,              descripción,                                   impacto,               prioridad, estado,        horas atrás
     (N'A-101',     N'Proyector',          N'docente.prueba@averias.local',    N'El proyector no enciende.',                  N'Impide la clase',     N'Alta',  N'Pendiente',   3),
@@ -35,7 +37,8 @@ FROM (VALUES
 ) AS v (aula, categoria, correo, descripcion, impacto, prioridad, estado, horas)
 JOIN dbo.aulas AS a             ON a.codigo = v.aula
 JOIN dbo.categorias_equipo AS c ON c.nombre = v.categoria
-JOIN dbo.usuarios AS u          ON u.correo = v.correo;
+JOIN dbo.usuarios AS u          ON u.correo = v.correo
+JOIN dbo.usuarios AS t          ON t.correo = N'tecnico.prueba@averias.local';
 GO
 
 SELECT s.id, a.codigo AS aula, c.nombre AS categoria, s.impacto, s.prioridad, s.estado, s.fecha_reporte

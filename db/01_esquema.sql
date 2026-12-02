@@ -78,15 +78,21 @@ CREATE TABLE dbo.solicitudes (
     estado               NVARCHAR(20)   NOT NULL CONSTRAINT df_solicitudes_estado DEFAULT (N'Pendiente'),
     fecha_reporte        DATETIME2(0)   NOT NULL CONSTRAINT df_solicitudes_fecha DEFAULT (SYSDATETIME()),
     fecha_actualizacion  DATETIME2(0)   NULL,
-    fecha_resolucion     DATETIME2(0)   NULL,
+    fecha_resolucion     DATETIME2(0)   NULL,   -- fecha de cierre: Resuelta o Desestimada
+    comentario_cierre    NVARCHAR(500)  NULL,   -- qué se hizo al resolver, o la razón para desestimar
+    usuario_cierre_id    INT            NULL,   -- técnico que cerró la solicitud
     CONSTRAINT pk_solicitudes PRIMARY KEY (id),
     CONSTRAINT fk_solicitudes_aulas FOREIGN KEY (aula_id) REFERENCES dbo.aulas (id),
     CONSTRAINT fk_solicitudes_categorias FOREIGN KEY (categoria_id) REFERENCES dbo.categorias_equipo (id),
     CONSTRAINT fk_solicitudes_usuarios FOREIGN KEY (usuario_id) REFERENCES dbo.usuarios (id),
+    CONSTRAINT fk_solicitudes_usuario_cierre FOREIGN KEY (usuario_cierre_id) REFERENCES dbo.usuarios (id),
     CONSTRAINT ck_solicitudes_impacto CHECK (impacto IN (N'Impide la clase', N'Afecta parcialmente', N'No afecta')),
     CONSTRAINT ck_solicitudes_prioridad CHECK (prioridad IN (N'Alta', N'Media', N'Baja')),
-    CONSTRAINT ck_solicitudes_estado CHECK (estado IN (N'Pendiente', N'En proceso', N'Resuelta')),
-    CONSTRAINT ck_solicitudes_descripcion CHECK (LEN(descripcion) > 0)
+    CONSTRAINT ck_solicitudes_estado CHECK (estado IN (N'Pendiente', N'En proceso', N'Resuelta', N'Desestimada')),
+    CONSTRAINT ck_solicitudes_descripcion CHECK (LEN(descripcion) > 0),
+    -- Una solicitud desestimada siempre lleva la razón (al menos 10 caracteres).
+    CONSTRAINT ck_solicitudes_razon_desestimada
+        CHECK (estado <> N'Desestimada' OR (comentario_cierre IS NOT NULL AND LEN(comentario_cierre) >= 10))
 );
 GO
 
@@ -94,7 +100,7 @@ GO
   Regla de duplicidad (RD-01): solo puede haber UNA solicitud activa (Pendiente o En proceso)
   por aula y categoría de equipo. Este índice único filtrado lo garantiza en la base de datos,
   aunque dos personas envíen el mismo reporte al mismo tiempo.
-  Una solicitud Resuelta deja de contar, así que la avería se puede volver a reportar (reapertura).
+  Una solicitud Resuelta o Desestimada deja de contar, así que la avería se puede volver a reportar (reapertura).
 */
 CREATE UNIQUE INDEX ux_solicitudes_una_activa
     ON dbo.solicitudes (aula_id, categoria_id)
