@@ -14,7 +14,8 @@ public sealed record RespuestaDuplicado(string Mensaje, Solicitud Vigente);
 public sealed record RespuestaErrores(IReadOnlyList<string> Errores);
 
 /// <summary>Cuerpo del cambio de estado.</summary>
-public sealed record CambioEstado(string? Estado);
+/// <summary>Cambio de estado. Comentario: nota de cierre al resolver (opcional) o razón al desestimar (obligatoria).</summary>
+public sealed record CambioEstado(string? Estado, string? Comentario = null);
 
 /// <summary>Rutas de la API de solicitudes.</summary>
 public static class ApiSolicitudes
@@ -61,10 +62,13 @@ public static class ApiSolicitudes
             .RequireAuthorization(Perfiles.Mantenimiento);
 
         // PATCH /api/solicitudes/5/estado   { "estado": "En proceso" }
+        //   { "estado": "Resuelta", "comentario": "Se cambió la lámpara." }          (comentario opcional)
+        //   { "estado": "Desestimada", "comentario": "No es una avería: ..." }        (razón obligatoria)
         //   200 → estado actualizado · 400 → cambio no permitido · 404 → no existe · 409 → cambió mientras tanto
-        grupo.MapPatch("/{id:int}/estado", async (int id, CambioEstado cambio, ServicioSeguimiento servicio) =>
+        // Quien cierra la solicitud queda registrado: es el usuario de la sesión.
+        grupo.MapPatch("/{id:int}/estado", async (int id, CambioEstado cambio, ClaimsPrincipal usuario, ServicioSeguimiento servicio) =>
         {
-            var r = await servicio.CambiarEstadoAsync(id, cambio.Estado);
+            var r = await servicio.CambiarEstadoAsync(id, cambio.Estado, cambio.Comentario, UsuarioSesion.De(usuario).Id);
             return r.Tipo switch
             {
                 TipoCambioEstado.Actualizada => Results.Ok(r.Solicitud),

@@ -71,7 +71,9 @@ La sesión se guarda en una cookie cifrada (`HttpOnly`, `SameSite=Strict`) que v
 2. Si ya hay una solicitud **activa** (Pendiente o En proceso) para esa aula y categoría, el formulario lo avisa
    y no deja enviar. Si el envío llega al servidor igual, se muestra la vista de bloqueo con la solicitud vigente.
 3. **Bandeja de mantenimiento** (perfil Mantenimiento, `/bandeja.html`): lista las solicitudes por prioridad,
-   con filtros por estado, aula y equipo. Los botones **Iniciar reparación** y **Marcar resuelta** avanzan el estado.
+   con filtros por estado, aula y equipo. Los botones **Iniciar reparación** y **Marcar resuelta** avanzan el estado;
+   al resolver se puede dejar un comentario de lo que se hizo. **Desestimar** cierra una solicitud que no tiene sentido,
+   siempre con la razón. Cada solicitud cerrada muestra el comentario, quién la cerró y cuándo.
 
 Cada perfil solo ve su página. La API también lo controla: sin sesión responde **401** y,
 si el perfil no tiene permiso, **403**.
@@ -88,8 +90,8 @@ si el perfil no tiene permiso, **403**.
 | `GET /api/solicitudes/validar?aulaId=1&categoriaId=1` | Reportante. Dice si ya hay una solicitud activa para esa aula y categoría. |
 | `POST /api/solicitudes` | Reportante. Registra una avería a nombre del usuario de la sesión. Valida duplicados antes de guardar: **201** si se registró, **409** con la solicitud vigente si es duplicado, **400** si faltan datos. |
 | `GET /api/solicitudes/{id}` | Una solicitud por su número. |
-| `GET /api/solicitudes?estado=activas&aulaId=1&categoriaId=1` | Mantenimiento. Bandeja: solicitudes ordenadas por prioridad (Alta, Media, Baja) y antigüedad. `estado` puede ser `activas`, `Pendiente`, `En proceso` o `Resuelta`; sin filtros, todas. |
-| `PATCH /api/solicitudes/{id}/estado` | Mantenimiento. Avanza el estado un paso: `{ "estado": "En proceso" }` o `{ "estado": "Resuelta" }`. |
+| `GET /api/solicitudes?estado=activas&aulaId=1&categoriaId=1` | Mantenimiento. Bandeja: solicitudes ordenadas por prioridad (Alta, Media, Baja) y antigüedad. `estado` puede ser `activas`, `Pendiente`, `En proceso`, `Resuelta` o `Desestimada`; sin filtros, todas. |
+| `PATCH /api/solicitudes/{id}/estado` | Mantenimiento. Avanza el estado un paso: `{ "estado": "En proceso" }` o `{ "estado": "Resuelta", "comentario": "Se cambió la lámpara." }` (comentario opcional). Desestima con la razón obligatoria: `{ "estado": "Desestimada", "comentario": "No es una avería: ..." }`. |
 
 ## Pruebas
 ```

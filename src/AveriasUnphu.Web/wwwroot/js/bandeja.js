@@ -1,6 +1,7 @@
 // Bandeja de seguimiento del perfil Mantenimiento (tarea 3.3). Solo la ve el perfil Mantenimiento.
 // Lista las solicitudes por prioridad, filtra por estado, aula y equipo, y avanza el estado:
-// Pendiente → En proceso → Resuelta.
+// Pendiente → En proceso → Resuelta. Al resolver, el técnico puede dejar un comentario.
+// Una solicitud activa también se puede desestimar, siempre con la razón.
 (() => {
   const filtros = document.getElementById('filtros');
   const filtroEstado = document.getElementById('filtro-estado');
@@ -9,11 +10,12 @@
   const cuerpo = document.getElementById('solicitudes');
   const mensaje = document.getElementById('mensaje');
 
-  // Acción disponible según el estado actual
+  // Acción principal según el estado actual
   const ACCIONES = {
     'Pendiente': { estado: 'En proceso', texto: 'Iniciar reparación' },
     'En proceso': { estado: 'Resuelta', texto: 'Marcar resuelta' },
   };
+  const MINIMO_RAZON = 10;
 
   function mostrarMensaje(tipo, texto) {
     mensaje.className = `mensaje mensaje-${tipo}`;
@@ -108,22 +110,34 @@
       detalle.append(desc, impacto);
       celda(fila, detalle, 'Avería', 'descripcion');
 
-      celda(fila, texto(Formato.fecha(s.fechaReporte), s.reportadoPor), 'Reportada');
+      const fecha = document.createElement('span');
+      fecha.className = 'fecha';
+      fecha.textContent = Formato.fecha(s.fechaReporte);
+      celda(fila, texto(fecha, s.reportadoPor), 'Reportada');
       celda(fila, Formato.etiqueta('estado', s.estado), 'Estado', 'estado-celda');
+
+      if (s.fechaResolucion) detalle.append(notaDeCierre(s));
 
       const accion = ACCIONES[s.estado];
       if (accion) {
+        const acciones = document.createElement('div');
+        acciones.className = 'acciones-fila';
         const boton = document.createElement('button');
         boton.type = 'button';
         boton.className = s.estado === 'Pendiente' ? 'boton-principal boton-pequeno' : 'boton-principal boton-azul boton-pequeno';
         boton.textContent = accion.texto;
-        boton.addEventListener('click', () => cambiarEstado(s, accion.estado, boton));
-        celda(fila, boton, 'Acción', 'accion');
+        boton.addEventListener('click', () => (accion.estado === 'Resuelta'
+          ? Cierre.abrir(s, 'Resuelta')
+          : cambiarEstado(s, accion.estado, null, boton)));
+        const desestimar = document.createElement('button');
+        desestimar.type = 'button';
+        desestimar.className = 'boton-texto boton-pequeno';
+        desestimar.textContent = 'Desestimar';
+        desestimar.addEventListener('click', () => Cierre.abrir(s, 'Desestimada'));
+        acciones.append(boton, desestimar);
+        celda(fila, acciones, 'Acción', 'accion');
       } else {
-        const resuelta = document.createElement('small');
-        resuelta.className = 'secundario';
-        resuelta.textContent = `Resuelta el ${Formato.fecha(s.fechaResolucion)}`;
-        celda(fila, resuelta, 'Acción', 'accion');
+        celda(fila, '', 'Acción', 'accion'); // cerrada: la nota de cierre ya dice cuándo y quién
       }
       cuerpo.append(fila);
     });
@@ -158,22 +172,121 @@
     }
   }
 
-  async function cambiarEstado(solicitud, nuevoEstado, boton) {
-    boton.disabled = true;
-    try {
-      const r = await Api.enviar(`/api/solicitudes/${solicitud.id}/estado`, 'PATCH', { estado: nuevoEstado });
-      if (r.ok) {
-        mostrarMensaje('exito', r.datos.estado === 'Resuelta'
-          ? `Solicitud #${solicitud.id} resuelta: ${solicitud.categoria} en ${solicitud.aula}.`
-          : `Solicitud #${solicitud.id} en reparación: ${solicitud.categoria} en ${solicitud.aula}.`);
-      } else {
-        mostrarMensaje('error', r.datos?.errores?.join(' ') || `Error ${r.estado} al cambiar el estado.`);
-      }
-    } catch (error) {
-      mostrarMensaje('error', error.message);
-    }
-    await cargar();
+  // Comentario del técnico al cerrar: qué se hizo o por qué se desestimó, y quién la cerró.
+  function notaDeCierre(s) {
+    const nota = document.createElement('div');
+    nota.className = `nota-cierre nota-cierre--${s.estado === 'Desestimada' ? 'desestimada' : 'resuelta'}`;
+    const titulo = document.createElement('strong');
+    titulo.textContent = s.estado === 'Desestimada' ? 'Razón para desestimar' : 'Comentario de cierre';
+    const texto = document.createElement('p');
+    texto.textContent = s.comentarioCierre || 'Sin comentario.';
+    nota.append(titulo, texto);
+    const quien = document.createElement('small');
+    quien.textContent = s.cerradaPor
+      ? `${s.cerradaPor}, ${Formato.fecha(s.fechaResolucion)}`
+      : Formato.fecha(s.fechaResolucion);
+    nota.append(quien);
+    return nota;
   }
+
+  const MENSAJES = {
+    'En proceso': (s) => `Solicitud #${s.id} en reparación: ${s.categoria} en ${s.aula}.`,
+    'Resuelta': (s) => `Solicitud #${s.id} resuelta: ${s.categoria} en ${s.aula}.`,
+    'Desestimada': (s) => `Solicitud #${s.id} desestimada. El aula y el equipo quedan libres para un nuevo reporte.`,
+  };
+
+  // Devuelve null si se cambió, o el texto del error.
+  async function cambiarEstado(solicitud, nuevoEstado, comentario, boton) {
+    if (boton) boton.disabled = true;
+    let error = null;
+    try {
+      const r = await Api.enviar(`/api/solicitudes/${solicitud.id}/estado`, 'PATCH', { estado: nuevoEstado, comentario });
+      if (r.ok) mostrarMensaje('exito', MENSAJES[r.datos.estado](solicitud));
+      else error = r.datos?.errores?.join(' ') || `Error ${r.estado} al cambiar el estado.`;
+    } catch (e) {
+      error = e.message;
+    }
+    if (error && boton) mostrarMensaje('error', error);
+    await cargar();
+    return error;
+  }
+
+  // Diálogo para cerrar una solicitud: resolver (comentario opcional) o desestimar (razón obligatoria).
+  const Cierre = (() => {
+    const dialogo = document.getElementById('dialogo-cierre');
+    const formulario = document.getElementById('form-cierre');
+    const titulo = document.getElementById('cierre-titulo');
+    const resumen = document.getElementById('cierre-resumen');
+    const etiqueta = document.getElementById('cierre-etiqueta');
+    const ayuda = document.getElementById('cierre-ayuda');
+    const motivos = document.getElementById('cierre-motivos');
+    const comentario = document.getElementById('cierre-comentario');
+    const contador = document.getElementById('cierre-contador');
+    const error = document.getElementById('cierre-error');
+    const campo = document.getElementById('campo-cierre');
+    const confirmar = document.getElementById('cierre-confirmar');
+    let actual = null;
+    let modo = null;
+
+    function mostrarError(texto) {
+      error.textContent = texto;
+      campo.classList.toggle('invalido', Boolean(texto));
+    }
+
+    function abrir(solicitud, estado) {
+      actual = solicitud;
+      modo = estado;
+      const desestimar = estado === 'Desestimada';
+      titulo.textContent = desestimar ? `Desestimar la solicitud #${solicitud.id}` : `Marcar resuelta la solicitud #${solicitud.id}`;
+      resumen.textContent = `${solicitud.categoria} en ${solicitud.aula}: ${solicitud.descripcion}`;
+      etiqueta.textContent = desestimar ? 'Razón para desestimar' : '¿Qué se hizo? (opcional)';
+      ayuda.textContent = desestimar
+        ? 'La razón queda guardada junto a la solicitud. El aula y el equipo quedan libres para un nuevo reporte.'
+        : 'Por ejemplo: se cambió la lámpara del proyector. Queda guardado junto a la solicitud.';
+      motivos.hidden = !desestimar;
+      comentario.value = '';
+      comentario.required = desestimar;
+      contador.textContent = '0';
+      confirmar.textContent = desestimar ? 'Desestimar solicitud' : 'Marcar resuelta';
+      confirmar.className = desestimar ? 'boton-principal boton-peligro' : 'boton-principal';
+      mostrarError('');
+      dialogo.showModal();
+      comentario.focus();
+    }
+
+    motivos.addEventListener('click', (e) => {
+      const motivo = e.target.closest('button[data-motivo]');
+      if (!motivo) return;
+      comentario.value = motivo.dataset.motivo;
+      contador.textContent = comentario.value.length;
+      mostrarError('');
+      comentario.focus();
+    });
+
+    comentario.addEventListener('input', () => {
+      contador.textContent = comentario.value.length;
+      if (error.textContent) mostrarError('');
+    });
+
+    document.getElementById('cierre-cancelar').addEventListener('click', () => dialogo.close());
+
+    formulario.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const texto = comentario.value.trim();
+      if (modo === 'Desestimada' && texto.length < MINIMO_RAZON) {
+        mostrarError(`Escribe la razón (al menos ${MINIMO_RAZON} caracteres) o elige una de las sugeridas.`);
+        comentario.focus();
+        return;
+      }
+      confirmar.disabled = true;
+      const fallo = await cambiarEstado(actual, modo, texto || null, null);
+      confirmar.disabled = false;
+      if (fallo) mostrarError(fallo);
+      else dialogo.close();
+    });
+
+    return { abrir };
+  })();
 
   [filtroEstado, filtroAula, filtroCategoria].forEach((s) => s.addEventListener('change', cargar));
   filtros.addEventListener('reset', () => setTimeout(cargar));
