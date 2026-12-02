@@ -8,6 +8,8 @@ Guarde las capturas en una carpeta compartida del grupo, con el número de tarea
 1. Ejecute los scripts de `db/` en orden (`01` a `04`) en SQL Server Management Studio.
 2. Ejecute las pruebas: `dotnet test`.
 3. Inicie la aplicación: `dotnet run --project src/AveriasUnphu.Web` y abra http://localhost:5080.
+4. Inicie sesión con `docente.prueba@averias.local` para reportar y con `tecnico.prueba@averias.local`
+   para la bandeja (contraseña de prueba en el README).
 
 Los datos de prueba (`db/03_datos_prueba.sql`) ya traen una solicitud **Pendiente** de *A-101 · Proyector*,
 una **En proceso** de *LAB-INF-1 · Computadora* y una **Resuelta** de *A-201 · Aire acondicionado*.
@@ -32,10 +34,10 @@ Si repite las pruebas en la página, vuelva a ejecutar `03_datos_prueba.sql` par
 
 | Caso | Qué hacer en el formulario | Resultado esperado |
 |---|---|---|
-| **P-01** Registro inicial | Aula **B-210**, categoría **Proyector**, impacto *Impide la clase*. Enviar. | Mensaje verde: *Solicitud #N registrada*, estado Pendiente, prioridad Alta. |
-| **P-02** Bloqueo por duplicado | Aula **A-101**, categoría **Proyector**. | Alerta naranja con la solicitud vigente y el botón Enviar desactivado. |
-| **P-03** Otra categoría | Misma aula **A-101**, categoría **Aire acondicionado**. Enviar. | La alerta desaparece y la solicitud se registra. |
-| **P-04** Reapertura | Aula **A-201**, categoría **Aire acondicionado** (la anterior está Resuelta). Enviar. | Se registra una solicitud nueva. |
+| **P-01** Registro inicial | Aula **B-210**, equipo **Proyector**, impacto *Impide la clase*. Reportar avería. | Mensaje verde: *Avería reportada como solicitud #N*, prioridad Alta. |
+| **P-02** Bloqueo por duplicado | Aula **A-101**, equipo **Proyector**. | Aviso amarillo con la solicitud vigente y el botón Reportar avería desactivado. |
+| **P-03** Otra categoría | Misma aula **A-101**, equipo **Aire acondicionado**. Reportar avería. | La alerta desaparece y la solicitud se registra. |
+| **P-04** Reapertura | Aula **A-201**, equipo **Aire acondicionado** (la anterior está Resuelta). Reportar avería. | Se registra una solicitud nueva. |
 
 Después de cada caso, la consulta de `db/04_consulta_solicitudes_activas.sql` (parte 3) debe seguir devolviendo **0 filas**:
 no hay dos solicitudes activas para la misma aula y categoría.

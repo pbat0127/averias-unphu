@@ -59,3 +59,19 @@ Lo controla `ServicioSeguimiento.CambiarEstadoAsync` (tarea 3.2): un salto como 
 
 Las solicitudes se ordenan por **prioridad** (Alta, Media, Baja) y, dentro de la misma prioridad,
 de la **más antigua a la más nueva**, para atender primero lo urgente y no dejar olvidado lo que lleva más tiempo esperando.
+
+## Perfiles y permisos
+
+Para usar el sistema hay que iniciar sesión con correo y contraseña. Cada usuario tiene un perfil:
+
+| Perfil | Puede | No puede |
+|---|---|---|
+| **Reportante** (docentes y estudiantes) | Reportar averías y consultar si ya hay una activa (`/validar`). | Ver la bandeja ni cambiar estados (**403**). |
+| **Mantenimiento** | Ver la bandeja y avanzar el estado de las solicitudes. | Reportar averías (**403**). |
+
+- Sin sesión, toda la API responde **401** (excepto `/salud` y el propio inicio de sesión).
+- El reporte queda siempre a nombre del usuario de la sesión, aunque la petición traiga otro `usuarioId`.
+- Las contraseñas no se guardan: solo su hash PBKDF2-SHA256 con una sal por usuario (`Dominio/Claves.cs`).
+- Si el correo o la contraseña no son correctos, la respuesta es la misma en los dos casos, para no revelar qué correos existen.
+
+Lo controlan las políticas de autorización de `Aplicacion.cs` y se prueba en `PruebasSesion.cs`.
