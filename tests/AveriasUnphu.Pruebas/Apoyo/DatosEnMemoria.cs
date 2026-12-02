@@ -35,6 +35,13 @@ public sealed class CatalogosEnMemoria : IRepositorioCatalogos
     public static readonly Usuario Docente = new(1, "Docente de prueba", Perfiles.Reportante);
     public static readonly Usuario Tecnico = new(2, "Técnico de mantenimiento", Perfiles.Mantenimiento);
 
+    /// <summary>Contraseña de los usuarios de prueba (la misma de db/02_catalogos.sql).</summary>
+    public const string ClavePrueba = "Prueba2026!";
+    public const string CorreoDocente = "docente.prueba@averias.local";
+    public const string CorreoTecnico = "tecnico.prueba@averias.local";
+
+    private static readonly string HashPrueba = Claves.Hash(ClavePrueba);
+
     private readonly List<Aula> _aulas = [A101, A201, LabInf1];
     private readonly List<CategoriaEquipo> _categorias = [Proyector, Aire, Pizarra];
     private readonly List<Usuario> _usuarios = [Docente, Tecnico];
@@ -48,4 +55,11 @@ public sealed class CatalogosEnMemoria : IRepositorioCatalogos
     public Task<Aula?> ObtenerAulaAsync(int id) => Task.FromResult(_aulas.FirstOrDefault(a => a.Id == id));
     public Task<CategoriaEquipo?> ObtenerCategoriaAsync(int id) => Task.FromResult(_categorias.FirstOrDefault(c => c.Id == id));
     public Task<Usuario?> ObtenerUsuarioAsync(int id) => Task.FromResult(_usuarios.FirstOrDefault(u => u.Id == id));
+
+    public Task<CuentaUsuario?> BuscarCuentaAsync(string correo) => Task.FromResult(correo switch
+    {
+        CorreoDocente => new CuentaUsuario(Docente, CorreoDocente, HashPrueba),
+        CorreoTecnico => new CuentaUsuario(Tecnico, CorreoTecnico, HashPrueba),
+        _ => (CuentaUsuario?)null,
+    });
 }

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using AveriasUnphu.Web.Dominio;
 using AveriasUnphu.Web.Servicios;
 
@@ -20,7 +21,9 @@ public static class ApiSolicitudes
 {
     public static IEndpointRouteBuilder MapApiSolicitudes(this IEndpointRouteBuilder rutas)
     {
-        var grupo = rutas.MapGroup("/api/solicitudes");
+        // Todas las rutas exigen sesión iniciada (401 si no hay sesión).
+        // Cada ruta indica además qué perfil puede usarla (403 si el perfil no tiene permiso).
+        var grupo = rutas.MapGroup("/api/solicitudes").RequireAuthorization();
 
         // GET /api/solicitudes/validar?aulaId=1&categoriaId=2
         // Dice si ya hay una solicitud activa para el aula y la categoría, sin guardar nada.
@@ -28,16 +31,17 @@ public static class ApiSolicitudes
         {
             var vigente = await servicio.BuscarActivaAsync(aulaId, categoriaId);
             return Results.Ok(new RespuestaValidacion(vigente is not null, vigente));
-        });
+        }).RequireAuthorization(Perfiles.Reportante);
 
         // POST /api/solicitudes
         // Valida duplicados ANTES de guardar.
         //   201 Created  → se registró la avería
         //   409 Conflict → duplicado: devuelve la solicitud vigente
         //   400          → faltan datos
-        grupo.MapPost("", async (NuevaSolicitud datos, ServicioSolicitudes servicio) =>
+        // Quien reporta es siempre el usuario de la sesión, aunque el cuerpo traiga otro usuarioId.
+        grupo.MapPost("", async (NuevaSolicitud datos, ClaimsPrincipal usuario, ServicioSolicitudes servicio) =>
         {
-            var resultado = await servicio.RegistrarAsync(datos);
+            var resultado = await servicio.RegistrarAsync(datos with { UsuarioId = UsuarioSesion.De(usuario).Id });
             return resultado.Tipo switch
             {
                 TipoResultado.Registrada => Results.Created(
@@ -46,14 +50,15 @@ public static class ApiSolicitudes
                     "Ya existe una solicitud activa para esta aula y categoría.", resultado.Vigente!)),
                 _ => Results.BadRequest(new RespuestaErrores(resultado.Errores)),
             };
-        });
+        }).RequireAuthorization(Perfiles.Reportante);
 
         // GET /api/solicitudes?estado=activas&aulaId=1&categoriaId=2
         // Bandeja de seguimiento: ordenadas por prioridad (Alta, Media, Baja) y por antigüedad.
         grupo.MapGet("", async (string? estado, int? aulaId, int? categoriaId, ServicioSeguimiento servicio) =>
             await servicio.ListarAsync(new FiltroSolicitudes(estado, aulaId, categoriaId)) is { } lista
                 ? Results.Ok(lista)
-                : Results.BadRequest(new RespuestaErrores([$"Estado desconocido: \"{estado}\"."])));
+                : Results.BadRequest(new RespuestaErrores([$"Estado desconocido: \"{estado}\"."])))
+            .RequireAuthorization(Perfiles.Mantenimiento);
 
         // PATCH /api/solicitudes/5/estado   { "estado": "En proceso" }
         //   200 → estado actualizado · 400 → cambio no permitido · 404 → no existe · 409 → cambió mientras tanto
@@ -67,7 +72,7 @@ public static class ApiSolicitudes
                 TipoCambioEstado.Conflicto => Results.Conflict(new RespuestaErrores([r.Error!])),
                 _ => Results.BadRequest(new RespuestaErrores([r.Error!])),
             };
-        });
+        }).RequireAuthorization(Perfiles.Mantenimiento);
 
         // GET /api/solicitudes/5
         grupo.MapGet("/{id:int}", async (int id, ServicioSolicitudes servicio) =>

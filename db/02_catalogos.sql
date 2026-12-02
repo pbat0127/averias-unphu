@@ -45,15 +45,17 @@ FROM (VALUES
 ) AS v (nombre, criticidad)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.categorias_equipo c WHERE c.nombre = v.nombre);
 
--- Usuarios de prueba con cada perfil
-INSERT INTO dbo.usuarios (nombre, correo, perfil)
-SELECT v.nombre, v.correo, v.perfil
+-- Usuarios de prueba con cada perfil.
+-- Contraseña de prueba de los cuatro: Prueba2026! (solo para desarrollo y demostración).
+-- Se guarda únicamente su hash PBKDF2-SHA256 con una sal distinta por usuario (ver Dominio/Claves.cs).
+INSERT INTO dbo.usuarios (nombre, correo, clave_hash, perfil)
+SELECT v.nombre, v.correo, v.clave_hash, v.perfil
 FROM (VALUES
-    (N'Docente de prueba',            N'docente.prueba@averias.local',     N'Reportante'),
-    (N'Estudiante de prueba',         N'estudiante.prueba@averias.local',  N'Reportante'),
-    (N'Técnico de mantenimiento',     N'tecnico.prueba@averias.local',     N'Mantenimiento'),
-    (N'Coordinador de mantenimiento', N'coordinador.prueba@averias.local', N'Mantenimiento')
-) AS v (nombre, correo, perfil)
+    (N'Docente de prueba',            N'docente.prueba@averias.local',     N'PBKDF2-SHA256$100000$jw9FrrETVkHQYzgmu0PYfw==$7qw9yRhO9a1Dftn/ESHFWHwrbuzCGipg4sQlTl/yMr0=', N'Reportante'),
+    (N'Estudiante de prueba',         N'estudiante.prueba@averias.local',  N'PBKDF2-SHA256$100000$PhiDDaEJvxtAzHuoM3Cfuw==$79vw1jHyb5lPUZFKWpwj2Tqupdz2a5tN66EQQrUcI2Q=', N'Reportante'),
+    (N'Técnico de mantenimiento',     N'tecnico.prueba@averias.local',     N'PBKDF2-SHA256$100000$GobYJ+c1ySgkj3m1dJ532A==$O3OkeFR2Gy6xIWFqtSfs5XbOLVyP4KLo/y683jQzBqc=', N'Mantenimiento'),
+    (N'Coordinador de mantenimiento', N'coordinador.prueba@averias.local', N'PBKDF2-SHA256$100000$qfcdCWZUk/QefSSxJqFDog==$fmWjv0OucXHj+u+lC8ycRAp5cv9oq1mLl3wObH77eNU=', N'Mantenimiento')
+) AS v (nombre, correo, clave_hash, perfil)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.usuarios u WHERE u.correo = v.correo);
 GO
 

@@ -12,6 +12,8 @@ public interface IRepositorioCatalogos
     Task<Aula?> ObtenerAulaAsync(int id);
     Task<CategoriaEquipo?> ObtenerCategoriaAsync(int id);
     Task<Usuario?> ObtenerUsuarioAsync(int id);
+    /// <summary>Cuenta activa con ese correo (para iniciar sesión), o null.</summary>
+    Task<CuentaUsuario?> BuscarCuentaAsync(string correo);
 }
 
 public sealed class RepositorioCatalogosSql(ConexionSql conexionSql) : IRepositorioCatalogos
@@ -62,6 +64,16 @@ public sealed class RepositorioCatalogosSql(ConexionSql conexionSql) : IReposito
     {
         await using var conexion = await conexionSql.AbrirAsync();
         var lista = await ComandoSql.Crear(conexion, SqlUsuarios + " AND id = @id").Con("@id", id).ListarAsync(MapearUsuario);
+        return lista.SingleOrDefault();
+    }
+
+    public async Task<CuentaUsuario?> BuscarCuentaAsync(string correo)
+    {
+        await using var conexion = await conexionSql.AbrirAsync();
+        var lista = await ComandoSql
+            .Crear(conexion, "SELECT id, nombre, perfil, correo, clave_hash FROM dbo.usuarios WHERE activo = 1 AND correo = @correo")
+            .Con("@correo", correo)
+            .ListarAsync(l => new CuentaUsuario(MapearUsuario(l), l.Texto("correo"), l.Texto("clave_hash")));
         return lista.SingleOrDefault();
     }
 

@@ -7,7 +7,8 @@ public static class ApiCatalogos
 {
     public static IEndpointRouteBuilder MapApiCatalogos(this IEndpointRouteBuilder rutas)
     {
-        var grupo = rutas.MapGroup("/api/catalogos");
+        // Cualquier usuario con sesión iniciada puede leer los catálogos.
+        var grupo = rutas.MapGroup("/api/catalogos").RequireAuthorization();
 
         // GET /api/catalogos/aulas
         grupo.MapGet("/aulas", (IRepositorioCatalogos catalogos) => catalogos.ListarAulasAsync());

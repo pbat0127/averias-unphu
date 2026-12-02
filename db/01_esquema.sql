@@ -52,10 +52,13 @@ CREATE TABLE dbo.categorias_equipo (
 );
 
 -- Usuarios con su perfil: Reportante (docentes y estudiantes) o Mantenimiento.
+-- Inician sesión con su correo y su contraseña.
 CREATE TABLE dbo.usuarios (
     id      INT IDENTITY(1, 1) NOT NULL,
     nombre  NVARCHAR(100) NOT NULL,
     correo  NVARCHAR(120) NOT NULL,
+    -- Hash PBKDF2-SHA256 con sal de la contraseña (nunca la contraseña en texto plano).
+    clave_hash NVARCHAR(200) NOT NULL,
     perfil  NVARCHAR(20)  NOT NULL,
     activo  BIT           NOT NULL CONSTRAINT df_usuarios_activo DEFAULT (1),
     CONSTRAINT pk_usuarios PRIMARY KEY (id),
