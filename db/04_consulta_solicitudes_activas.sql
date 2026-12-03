@@ -17,7 +17,7 @@ GO
       - Devuelve una fila  → ya hay una solicitud activa: el nuevo reporte es DUPLICADO.
       - No devuelve filas  → no hay solicitud activa: el reporte se puede registrar.
    ------------------------------------------------------------------------------------------ */
-DECLARE @aula_id INT      = (SELECT id FROM dbo.aulas WHERE codigo = N'A-101');
+DECLARE @aula_id INT      = (SELECT id FROM dbo.aulas WHERE codigo = N'202101');
 DECLARE @categoria_id INT = (SELECT id FROM dbo.categorias_equipo WHERE nombre = N'Proyector');
 
 SELECT TOP (1)
@@ -42,11 +42,11 @@ SELECT casos.caso, casos.aula, casos.categoria,
             ELSE N'Duplicado: ya existe la solicitud #' + CAST(activa.id AS NVARCHAR(10))
        END AS resultado
 FROM (VALUES
-    (N'1. Proyector con solicitud Pendiente',       N'A-101',     N'Proyector'),
-    (N'2. Misma aula, otra categoría',              N'A-101',     N'Aire acondicionado'),
-    (N'3. Computadora con solicitud En proceso',    N'LAB-INF-1', N'Computadora'),
-    (N'4. Aire con la solicitud anterior Resuelta', N'A-201',     N'Aire acondicionado'),
-    (N'5. Aula sin solicitudes',                    N'B-210',     N'Proyector')
+    (N'1. Proyector con solicitud Pendiente',       N'202101', N'Proyector'),
+    (N'2. Misma aula, otra categoría',              N'202101', N'Aire acondicionado'),
+    (N'3. Red con solicitud En proceso',            N'202106', N'Red e internet'),
+    (N'4. Aire con la solicitud anterior Resuelta', N'202103', N'Aire acondicionado'),
+    (N'5. Aula sin solicitudes',                    N'202110', N'Proyector')
 ) AS casos (caso, aula, categoria)
 JOIN dbo.aulas AS a             ON a.codigo = casos.aula
 JOIN dbo.categorias_equipo AS c ON c.nombre = casos.categoria

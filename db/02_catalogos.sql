@@ -14,18 +14,23 @@ GO
 USE AveriasUnphu;
 GO
 
--- Aulas y laboratorios
+-- Aulas: código de la UNPHU = 202 (edificio y campus) + número del aula.
+-- La versión de prueba usa las aulas 202101 a 202112; todas tienen computadoras y la 202106 es el laboratorio de redes.
 INSERT INTO dbo.aulas (codigo, nombre, edificio, tipo)
 SELECT v.codigo, v.nombre, v.edificio, v.tipo
 FROM (VALUES
-    (N'A-101',     N'Aula 101',                     N'Edificio A', N'Aula'),
-    (N'A-102',     N'Aula 102',                     N'Edificio A', N'Aula'),
-    (N'A-201',     N'Aula 201',                     N'Edificio A', N'Aula'),
-    (N'B-105',     N'Aula 105',                     N'Edificio B', N'Aula'),
-    (N'B-210',     N'Aula 210',                     N'Edificio B', N'Aula'),
-    (N'LAB-INF-1', N'Laboratorio de Informática 1', N'Edificio C', N'Laboratorio'),
-    (N'LAB-INF-2', N'Laboratorio de Informática 2', N'Edificio C', N'Laboratorio'),
-    (N'LAB-RED',   N'Laboratorio de Redes',         N'Edificio C', N'Laboratorio')
+    (N'202101', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202102', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202103', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202104', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202105', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202106', N'Laboratorio de redes',       N'Edificio 202', N'Laboratorio'),
+    (N'202107', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202108', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202109', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202110', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202111', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio'),
+    (N'202112', N'Laboratorio de informática', N'Edificio 202', N'Laboratorio')
 ) AS v (codigo, nombre, edificio, tipo)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.aulas a WHERE a.codigo = v.codigo);
 

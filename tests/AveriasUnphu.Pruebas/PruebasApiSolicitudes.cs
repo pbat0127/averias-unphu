@@ -24,7 +24,7 @@ public class PruebasApiSolicitudes
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
 
-        var respuesta = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", Reporte(A101, Proyector));
+        var respuesta = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", Reporte(L101, Proyector));
 
         Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
         var solicitud = await respuesta.Content.ReadFromJsonAsync<Solicitud>();
@@ -36,10 +36,10 @@ public class PruebasApiSolicitudes
     public async Task Post_duplicado_responde_409_con_la_solicitud_vigente()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var primera = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", Reporte(A101, Proyector));
+        var primera = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", Reporte(L101, Proyector));
         var vigente = await primera.Content.ReadFromJsonAsync<Solicitud>();
 
-        var respuesta = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", Reporte(A101, Proyector));
+        var respuesta = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", Reporte(L101, Proyector));
 
         Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
         var cuerpo = await respuesta.Content.ReadFromJsonAsync<RespuestaDuplicado>();
@@ -52,7 +52,7 @@ public class PruebasApiSolicitudes
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
 
-        var respuesta = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", new { aulaId = A101.Id });
+        var respuesta = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", new { aulaId = L101.Id });
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
         var cuerpo = await respuesta.Content.ReadFromJsonAsync<RespuestaErrores>();
@@ -63,12 +63,12 @@ public class PruebasApiSolicitudes
     public async Task Validar_indica_si_ya_hay_una_solicitud_activa()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var vigente = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var vigente = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var duplicada = await servidor.Cliente.GetFromJsonAsync<RespuestaValidacion>(
-            $"/api/solicitudes/validar?aulaId={A101.Id}&categoriaId={Proyector.Id}");
+            $"/api/solicitudes/validar?aulaId={L101.Id}&categoriaId={Proyector.Id}");
         var libre = await servidor.Cliente.GetFromJsonAsync<RespuestaValidacion>(
-            $"/api/solicitudes/validar?aulaId={A101.Id}&categoriaId={Aire.Id}");
+            $"/api/solicitudes/validar?aulaId={L101.Id}&categoriaId={Aire.Id}");
 
         Assert.True(duplicada!.Duplicada);
         Assert.Equal(vigente.Id, duplicada.Vigente!.Id);
@@ -80,7 +80,7 @@ public class PruebasApiSolicitudes
     public async Task Get_por_numero_devuelve_la_solicitud_o_404()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var encontrada = await servidor.Cliente.GetFromJsonAsync<Solicitud>($"/api/solicitudes/{s.Id}");
         var noExiste = await servidor.Cliente.GetAsync("/api/solicitudes/999");

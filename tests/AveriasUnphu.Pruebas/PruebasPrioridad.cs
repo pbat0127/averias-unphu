@@ -40,7 +40,7 @@ public class PruebasPrioridad
         var servicio = new ServicioSolicitudes(datos.Solicitudes, datos.Catalogos);
 
         var resultado = await servicio.RegistrarAsync(
-            new NuevaSolicitud(A101.Id, categoriaId, Docente.Id, "Avería de prueba.", impacto));
+            new NuevaSolicitud(L101.Id, categoriaId, Docente.Id, "Avería de prueba.", impacto));
 
         Assert.Equal(TipoResultado.Registrada, resultado.Tipo);
         Assert.Equal(esperada, resultado.Solicitud!.Prioridad);
@@ -53,7 +53,7 @@ public class PruebasPrioridad
 
         var respuesta = await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", new
         {
-            aulaId = LabInf1.Id, categoriaId = Proyector.Id, usuarioId = Docente.Id,
+            aulaId = LabRedes.Id, categoriaId = Proyector.Id, usuarioId = Docente.Id,
             impacto = Impactos.ImpideLaClase, descripcion = "El proyector del laboratorio no enciende.",
         });
         var solicitud = await respuesta.Content.ReadFromJsonAsync<Solicitud>();

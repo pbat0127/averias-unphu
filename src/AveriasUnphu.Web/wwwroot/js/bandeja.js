@@ -50,7 +50,7 @@
     return td;
   }
 
-  // "A-101 · Aula 101" → código y nombre por separado
+  // "202101 · Laboratorio de informática" → código y nombre por separado
   function aulaEnPartes(texto) {
     const [codigo, ...resto] = String(texto).split(' · ');
     const frag = document.createDocumentFragment();

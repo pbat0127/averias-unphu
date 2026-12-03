@@ -24,9 +24,9 @@ public sealed class DatosEnMemoria
 
 public sealed class CatalogosEnMemoria : IRepositorioCatalogos
 {
-    public static readonly Aula A101 = new(1, "A-101", "Aula 101", "Edificio A", "Aula");
-    public static readonly Aula A201 = new(2, "A-201", "Aula 201", "Edificio A", "Aula");
-    public static readonly Aula LabInf1 = new(3, "LAB-INF-1", "Laboratorio de Informática 1", "Edificio C", "Laboratorio");
+    public static readonly Aula L101 = new(1, "202101", "Laboratorio de informática", "Edificio 202", "Laboratorio");
+    public static readonly Aula L103 = new(2, "202103", "Laboratorio de informática", "Edificio 202", "Laboratorio");
+    public static readonly Aula LabRedes = new(3, "202106", "Laboratorio de redes", "Edificio 202", "Laboratorio");
 
     public static readonly CategoriaEquipo Proyector = new(1, "Proyector", "Alta");
     public static readonly CategoriaEquipo Aire = new(2, "Aire acondicionado", "Media");
@@ -42,7 +42,7 @@ public sealed class CatalogosEnMemoria : IRepositorioCatalogos
 
     private static readonly string HashPrueba = Claves.Hash(ClavePrueba);
 
-    private readonly List<Aula> _aulas = [A101, A201, LabInf1];
+    private readonly List<Aula> _aulas = [L101, L103, LabRedes];
     private readonly List<CategoriaEquipo> _categorias = [Proyector, Aire, Pizarra];
     private readonly List<Usuario> _usuarios = [Docente, Tecnico];
 

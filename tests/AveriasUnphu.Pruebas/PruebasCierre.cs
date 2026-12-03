@@ -20,7 +20,7 @@ public class PruebasCierre
     public async Task Al_resolver_guarda_el_comentario_y_quien_la_cerro()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.EnProceso);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.EnProceso);
 
         var r = await Cambiar(servidor, s.Id, Estados.Resuelta, "  Se cambió la lámpara del proyector.  ");
         var resuelta = await r.Content.ReadFromJsonAsync<Solicitud>();
@@ -36,7 +36,7 @@ public class PruebasCierre
     public async Task Resolver_sin_comentario_tambien_se_permite()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.EnProceso);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.EnProceso);
 
         var r = await Cambiar(servidor, s.Id, Estados.Resuelta);
         var resuelta = await r.Content.ReadFromJsonAsync<Solicitud>();
@@ -52,7 +52,7 @@ public class PruebasCierre
     public async Task Una_solicitud_activa_se_puede_desestimar_con_la_razon(string estadoActual)
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, estadoActual);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, estadoActual);
 
         var r = await Cambiar(servidor, s.Id, Estados.Desestimada, "No es una avería: el proyector estaba apagado.");
         var desestimada = await r.Content.ReadFromJsonAsync<Solicitud>();
@@ -72,7 +72,7 @@ public class PruebasCierre
     public async Task Desestimar_sin_una_razon_suficiente_responde_400_y_no_cambia_nada(string? razon)
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var r = await Cambiar(servidor, s.Id, Estados.Desestimada, razon);
 
@@ -88,7 +88,7 @@ public class PruebasCierre
     public async Task Una_solicitud_cerrada_ya_no_cambia(string cerrada, string intento)
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, cerrada);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, cerrada);
 
         var r = await Cambiar(servidor, s.Id, intento, "Intento de cambio después del cierre.");
 
@@ -100,7 +100,7 @@ public class PruebasCierre
     public async Task Un_comentario_de_mas_de_500_caracteres_responde_400()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.EnProceso);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.EnProceso);
 
         var r = await Cambiar(servidor, s.Id, Estados.Resuelta, new string('x', 501));
 
@@ -112,7 +112,7 @@ public class PruebasCierre
     public async Task Al_pasar_a_En_proceso_no_se_guarda_comentario_de_cierre()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var r = await Cambiar(servidor, s.Id, Estados.EnProceso, "Voy en camino.");
         var enProceso = await r.Content.ReadFromJsonAsync<Solicitud>();
@@ -126,7 +126,7 @@ public class PruebasCierre
     public async Task Una_solicitud_desestimada_permite_volver_a_reportar_la_averia()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var reporte = new { aulaId = A101.Id, categoriaId = Proyector.Id, impacto = Impactos.ImpideLaClase, descripcion = "El proyector no enciende." };
+        var reporte = new { aulaId = L101.Id, categoriaId = Proyector.Id, impacto = Impactos.ImpideLaClase, descripcion = "El proyector no enciende." };
         var primera = await (await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", reporte)).Content.ReadFromJsonAsync<Solicitud>();
 
         await Cambiar(servidor, primera!.Id, Estados.Desestimada, "Reporte de prueba enviado por error.");
@@ -140,8 +140,8 @@ public class PruebasCierre
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
         var d = servidor.Datos.Solicitudes;
-        d.Agregar(A101, Proyector, Estados.Pendiente);
-        var desestimada = d.Agregar(A201, Aire, Estados.Desestimada);
+        d.Agregar(L101, Proyector, Estados.Pendiente);
+        var desestimada = d.Agregar(L103, Aire, Estados.Desestimada);
 
         var lista = await servidor.ClienteMantenimiento.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes?estado=Desestimada");
         var activas = await servidor.ClienteMantenimiento.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes?estado=activas");
@@ -154,7 +154,7 @@ public class PruebasCierre
     public async Task El_perfil_Reportante_no_puede_desestimar()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var r = await servidor.Cliente.PatchAsJsonAsync($"/api/solicitudes/{s.Id}/estado",
             new { estado = Estados.Desestimada, comentario = "No me parece una avería real." });
