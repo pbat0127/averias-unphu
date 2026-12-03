@@ -13,7 +13,7 @@ erDiagram
 
     aulas {
         int id PK
-        nvarchar codigo UK "A-101, LAB-INF-1"
+        nvarchar codigo UK "202101 a 202112"
         nvarchar nombre
         nvarchar edificio
         nvarchar tipo "Aula o Laboratorio"
@@ -54,7 +54,7 @@ erDiagram
 
 | Tabla | Para qué sirve |
 |---|---|
-| `aulas` | Aulas y laboratorios donde se reportan averías. |
+| `aulas` | Aulas y laboratorios donde se reportan averías. El código sigue la numeración de la UNPHU: 202 (edificio y campus) más el número del aula. La versión de prueba carga las aulas 202101 a 202112; todas tienen computadoras y la 202106 es el laboratorio de redes. |
 | `categorias_equipo` | Tipos de equipo (proyector, computadora, aire acondicionado...). Su **criticidad** se usa para calcular la prioridad. |
 | `usuarios` | Personas que usan el sistema, con su perfil: **Reportante** o **Mantenimiento**. Inician sesión con su correo y su contraseña; solo se guarda el hash de la contraseña (`clave_hash`). |
 | `solicitudes` | Cada avería reportada, con su impacto en la clase, prioridad y estado. |

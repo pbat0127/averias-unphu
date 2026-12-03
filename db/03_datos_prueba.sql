@@ -28,12 +28,12 @@ SELECT a.id, c.id, u.id, v.descripcion, v.impacto, v.prioridad, v.estado,
        CASE WHEN v.estado = N'Resuelta'  THEN N'Se limpió el filtro y se recargó el gas. Enfría bien.' END,
        CASE WHEN v.estado = N'Resuelta'  THEN t.id END
 FROM (VALUES
-    -- aula,        categoría,             correo del reportante,              descripción,                                   impacto,               prioridad, estado,        horas atrás
-    (N'A-101',     N'Proyector',          N'docente.prueba@averias.local',    N'El proyector no enciende.',                  N'Impide la clase',     N'Alta',  N'Pendiente',   3),
-    (N'LAB-INF-1', N'Computadora',        N'estudiante.prueba@averias.local', N'La computadora 12 no enciende.',             N'Afecta parcialmente', N'Alta',  N'En proceso', 26),
-    (N'A-201',     N'Aire acondicionado', N'docente.prueba@averias.local',    N'El aire hace ruido y no enfría.',            N'Afecta parcialmente', N'Media', N'Resuelta',   50),
-    (N'A-102',     N'Iluminación',        N'estudiante.prueba@averias.local', N'Dos lámparas fundidas al fondo del aula.',   N'Afecta parcialmente', N'Media', N'Pendiente',   5),
-    (N'B-105',     N'Pizarra',            N'docente.prueba@averias.local',    N'La pizarra está manchada y no se borra bien.', N'No afecta',         N'Baja',  N'Pendiente',   8)
+    -- aula,     categoría,             correo del reportante,              descripción,                                   impacto,               prioridad, estado,        horas atrás
+    (N'202101', N'Proyector',          N'docente.prueba@averias.local',    N'El proyector no enciende.',                  N'Impide la clase',     N'Alta',  N'Pendiente',   3),
+    (N'202106', N'Red e internet',     N'estudiante.prueba@averias.local', N'No hay internet en las computadoras de la fila 3.', N'Afecta parcialmente', N'Alta',  N'En proceso', 26),
+    (N'202103', N'Aire acondicionado', N'docente.prueba@averias.local',    N'El aire hace ruido y no enfría.',            N'Afecta parcialmente', N'Media', N'Resuelta',   50),
+    (N'202102', N'Iluminación',        N'estudiante.prueba@averias.local', N'Dos lámparas fundidas al fondo del aula.',   N'Afecta parcialmente', N'Media', N'Pendiente',   5),
+    (N'202105', N'Pizarra',            N'docente.prueba@averias.local',    N'La pizarra está manchada y no se borra bien.', N'No afecta',         N'Baja',  N'Pendiente',   8)
 ) AS v (aula, categoria, correo, descripcion, impacto, prioridad, estado, horas)
 JOIN dbo.aulas AS a             ON a.codigo = v.aula
 JOIN dbo.categorias_equipo AS c ON c.nombre = v.categoria

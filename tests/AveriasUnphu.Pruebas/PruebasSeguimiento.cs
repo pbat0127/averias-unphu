@@ -18,10 +18,10 @@ public class PruebasSeguimiento
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
         var datos = servidor.Datos.Solicitudes;
-        var baja = datos.Agregar(A101, Pizarra, Estados.Pendiente, Prioridades.Baja, fecha: DateTime.Now.AddHours(-10));
-        var mediaNueva = datos.Agregar(A101, Aire, Estados.Pendiente, Prioridades.Media, fecha: DateTime.Now.AddHours(-1));
-        var alta = datos.Agregar(A101, Proyector, Estados.Pendiente, Prioridades.Alta, fecha: DateTime.Now.AddHours(-2));
-        var mediaVieja = datos.Agregar(A201, Aire, Estados.EnProceso, Prioridades.Media, fecha: DateTime.Now.AddHours(-5));
+        var baja = datos.Agregar(L101, Pizarra, Estados.Pendiente, Prioridades.Baja, fecha: DateTime.Now.AddHours(-10));
+        var mediaNueva = datos.Agregar(L101, Aire, Estados.Pendiente, Prioridades.Media, fecha: DateTime.Now.AddHours(-1));
+        var alta = datos.Agregar(L101, Proyector, Estados.Pendiente, Prioridades.Alta, fecha: DateTime.Now.AddHours(-2));
+        var mediaVieja = datos.Agregar(L103, Aire, Estados.EnProceso, Prioridades.Media, fecha: DateTime.Now.AddHours(-5));
 
         var lista = await servidor.ClienteMantenimiento.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes");
 
@@ -33,16 +33,16 @@ public class PruebasSeguimiento
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
         var datos = servidor.Datos.Solicitudes;
-        var pendiente = datos.Agregar(A101, Proyector, Estados.Pendiente);
-        var enProceso = datos.Agregar(A201, Aire, Estados.EnProceso);
-        var resuelta = datos.Agregar(LabInf1, Pizarra, Estados.Resuelta);
+        var pendiente = datos.Agregar(L101, Proyector, Estados.Pendiente);
+        var enProceso = datos.Agregar(L103, Aire, Estados.EnProceso);
+        var resuelta = datos.Agregar(LabRedes, Pizarra, Estados.Resuelta);
 
         async Task<IEnumerable<int>> Ids(string consulta) =>
             (await servidor.ClienteMantenimiento.GetFromJsonAsync<List<Solicitud>>("/api/solicitudes" + consulta))!.Select(s => s.Id).Order();
 
         Assert.Equal(new[] { pendiente.Id, enProceso.Id }, await Ids("?estado=activas"));
         Assert.Equal(new[] { resuelta.Id }, await Ids("?estado=Resuelta"));
-        Assert.Equal(new[] { enProceso.Id }, await Ids($"?aulaId={A201.Id}"));
+        Assert.Equal(new[] { enProceso.Id }, await Ids($"?aulaId={L103.Id}"));
         Assert.Equal(new[] { pendiente.Id }, await Ids($"?categoriaId={Proyector.Id}"));
         Assert.Equal(new[] { pendiente.Id, enProceso.Id, resuelta.Id }, await Ids(""));
     }
@@ -61,7 +61,7 @@ public class PruebasSeguimiento
     public async Task Avanza_de_Pendiente_a_En_proceso_y_a_Resuelta()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var r1 = await CambiarEstado(servidor, s.Id, Estados.EnProceso);
         var enProceso = await r1.Content.ReadFromJsonAsync<Solicitud>();
@@ -80,7 +80,7 @@ public class PruebasSeguimiento
     public async Task No_permite_saltar_de_Pendiente_a_Resuelta()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var respuesta = await CambiarEstado(servidor, s.Id, Estados.Resuelta);
 
@@ -93,7 +93,7 @@ public class PruebasSeguimiento
     public async Task No_permite_cambiar_una_solicitud_resuelta()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Resuelta);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Resuelta);
 
         var respuesta = await CambiarEstado(servidor, s.Id, Estados.Pendiente);
 
@@ -104,7 +104,7 @@ public class PruebasSeguimiento
     public async Task Responde_404_si_la_solicitud_no_existe_y_400_si_el_estado_no_existe()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         Assert.Equal(HttpStatusCode.NotFound, (await CambiarEstado(servidor, 999, Estados.EnProceso)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await CambiarEstado(servidor, s.Id, "Cerrada")).StatusCode);
@@ -114,7 +114,7 @@ public class PruebasSeguimiento
     public async Task Al_resolverla_la_averia_se_puede_volver_a_reportar()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var reporte = new { aulaId = A101.Id, categoriaId = Proyector.Id, usuarioId = Docente.Id,
+        var reporte = new { aulaId = L101.Id, categoriaId = Proyector.Id, usuarioId = Docente.Id,
                             impacto = Impactos.ImpideLaClase, descripcion = "El proyector no enciende." };
         var primera = await (await servidor.Cliente.PostAsJsonAsync("/api/solicitudes", reporte)).Content.ReadFromJsonAsync<Solicitud>();
         await CambiarEstado(servidor, primera!.Id, Estados.EnProceso);

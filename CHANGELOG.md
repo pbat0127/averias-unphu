@@ -16,6 +16,7 @@ Las versiones siguen [Versionado Semántico](https://semver.org/lang/es/): MAYOR
 - Reglas de negocio, modelo de datos y guía de evidencias en `docs/`.
 
 ### Cambiado
+- Las aulas de prueba usan la numeración real de la UNPHU: 202101 a 202112, donde la 202106 es el laboratorio de redes.
 - El proyecto pasa de ser el prototipo en Node.js y MySQL a la versión real en ASP.NET Core 10 y SQL Server.
 - Las pruebas automáticas se ejecutan con xUnit (`dotnet test`) en GitHub Actions.
 

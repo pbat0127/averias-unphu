@@ -15,7 +15,7 @@ public class PruebasCatalogos
         var aulas = await servidor.Cliente.GetFromJsonAsync<List<Aula>>("/api/catalogos/aulas");
 
         Assert.NotNull(aulas);
-        Assert.Contains("A-101", aulas!.Select(a => a.Codigo));
+        Assert.Contains("202101", aulas!.Select(a => a.Codigo));
         Assert.Contains("Laboratorio", aulas.Select(a => a.Tipo));
     }
 

@@ -12,7 +12,7 @@ public class PruebasSesion
 {
     private static object Reporte(int usuarioId = 0) => new
     {
-        aulaId = A101.Id,
+        aulaId = L101.Id,
         categoriaId = Proyector.Id,
         usuarioId,
         impacto = Impactos.ImpideLaClase,
@@ -67,7 +67,7 @@ public class PruebasSesion
     public async Task Sin_sesion_la_api_responde_401(string metodo, string ruta)
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
         var peticion = new HttpRequestMessage(new HttpMethod(metodo), ruta);
         if (metodo != "GET") peticion.Content = JsonContent.Create(new { estado = Estados.EnProceso });
 
@@ -89,7 +89,7 @@ public class PruebasSesion
     public async Task Reportante_no_puede_ver_la_bandeja_ni_cambiar_estados()
     {
         await using var servidor = await ServidorDePrueba.IniciarAsync();
-        var s = servidor.Datos.Solicitudes.Agregar(A101, Proyector, Estados.Pendiente);
+        var s = servidor.Datos.Solicitudes.Agregar(L101, Proyector, Estados.Pendiente);
 
         var bandeja = await servidor.Cliente.GetAsync("/api/solicitudes");
         var cambio = await servidor.Cliente.PatchAsJsonAsync($"/api/solicitudes/{s.Id}/estado", new { estado = Estados.EnProceso });
